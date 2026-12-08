@@ -9,9 +9,10 @@
 		"build": "next build",
 		"start": "next start",
 		"lint": "eslint .",
+		"typecheck": "next typegen && tsc --noEmit",
 		"format": "prettier --write .",
-		"storyblok:setup": "node scripts/storyblok/setup.mjs",
-		"blog:push": "node scripts/blog/push-draft.mjs"
+		"storyblok:setup": "node scripts/storyblok/setup.ts",
+		"blog:push": "node scripts/blog/push-draft.ts"
 	},
 	"dependencies": {
 		"@gsap/react": "^2.1.2",
@@ -25,10 +26,14 @@
 		"@storyblok/richtext": "^5.3.2",
 		"@tailwindcss/postcss": "^4.3.3",
 		"@tailwindcss/typography": "^0.5.20",
+		"@types/node": "^24.19.4",
+		"@types/react": "^19.3.3",
+		"@types/react-dom": "^19.3.0",
 		"eslint": "^9.39.5",
 		"eslint-config-next": "^16.3.5",
 		"prettier": "^3.9.9",
-		"tailwindcss": "^4.3.3"
+		"tailwindcss": "^4.3.3",
+		"typescript": "^6.0.3"
 	},
 	"engines": {
 		"node": ">=22"
