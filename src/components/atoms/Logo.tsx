@@ -14,7 +14,7 @@ export default function Logo({ className, onClick }: LogoProps) {
 			href="/"
 			onClick={onClick}
 			className={cn(
-				'font-serif text-xl tracking-tight text-sage-950 sm:text-2xl',
+				'font-serif text-xl tracking-tight text-cream-50 sm:text-2xl',
 				className,
 			)}
 		>

@@ -200,25 +200,10 @@
 }
 
 /* ---------------------------------------------------------------
- * Dark header
- * When the page starts with the dark green hero, the header takes on
- * the same colours so the two read as one block. Not while the cream
- * mobile menu is open: that menu needs the dark text.
+ * Header above the homepage hero
+ * The header is dark green with rounded bottom corners on every page.
+ * Above the dark hero the two read as one block, so the corners go.
  * ------------------------------------------------------------- */
-body:has([data-hero]) .site-header:not([data-menu-open]) {
-	background-color: var(--color-sage-950);
-
-	& :is(a, button) {
-		color: var(--color-sage-200);
-	}
-
-	& :is(a, button):hover,
-	& [aria-current='page'],
-	& .site-logo {
-		color: var(--color-cream-50);
-	}
-
-	& button {
-		text-decoration-color: var(--color-sage-600);
-	}
+body:has([data-hero]) .site-header {
+	border-radius: 0;
 }

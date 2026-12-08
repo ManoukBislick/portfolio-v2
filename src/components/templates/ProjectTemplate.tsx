@@ -46,7 +46,7 @@ export default function ProjectTemplate({
 
 	return (
 		<article {...attrs}>
-			<header className="pt-6 pb-10 sm:pt-12">
+			<header className="pt-12 pb-10 sm:pt-20">
 				<Container className="flex flex-col gap-6">
 					<Reveal onLoad>
 						<Link
