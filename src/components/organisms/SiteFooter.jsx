@@ -63,7 +63,6 @@ export default function SiteFooter() {
 					<p>
 						© {year} {site.name}
 					</p>
-					<p>Built with Next.js, Storyblok and GSAP. Hosted on Vercel.</p>
 				</div>
 			</Container>
 		</footer>

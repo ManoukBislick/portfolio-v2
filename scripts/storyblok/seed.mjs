@@ -36,8 +36,6 @@ const richText = (strings, ...values) => {
 	};
 };
 
-const skills = (...list) => list.join('\n');
-
 // Pages -------------------------------------------------------------------
 
 export const home = {
@@ -152,44 +150,6 @@ export const about = {
 			],
 		},
 		{
-			component: 'skills',
-			title: 'Skills',
-			groups: [
-				{
-					component: 'skill_group',
-					title: 'Frontend',
-					skills: skills(
-						'HTML',
-						'CSS and Sass',
-						'Tailwind CSS',
-						'JavaScript',
-						'React',
-						'Next.js',
-					),
-				},
-				{
-					component: 'skill_group',
-					title: 'CMS',
-					skills: skills('Storyblok', 'Headless CMS', 'Content modelling'),
-				},
-				{
-					component: 'skill_group',
-					title: 'Design and motion',
-					skills: skills('GSAP', 'Figma', 'Atomic design', 'Design systems'),
-				},
-				{
-					component: 'skill_group',
-					title: 'Ways of working',
-					skills: skills(
-						'Accessibility (WCAG)',
-						'Performance',
-						'Git and code review',
-						'Working with AI tools',
-					),
-				},
-			],
-		},
-		{
 			component: 'featured_projects',
 			title: 'Projects',
 			count: '4',
@@ -197,7 +157,7 @@ export const about = {
 		},
 	],
 	seo_title: 'About',
-	seo_description: 'Background, work experience, education and skills.',
+	seo_description: 'Background, work experience and education.',
 };
 
 export const projectsPage = {

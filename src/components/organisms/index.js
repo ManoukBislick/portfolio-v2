@@ -9,6 +9,5 @@ export { default as PageHero } from './PageHero';
 export { default as ProjectGrid } from './ProjectGrid';
 export { default as SiteFooter } from './SiteFooter';
 export { default as SiteHeader } from './SiteHeader';
-export { default as Skills } from './Skills';
 export { default as TextImage } from './TextImage';
 export { default as Timeline } from './Timeline';
