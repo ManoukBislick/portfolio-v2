@@ -21,7 +21,7 @@ export default function PageHero({
 }: PageHeroProps) {
 	return (
 		<section
-			className={cn('pt-6 pb-12 sm:pt-14 sm:pb-16', className)}
+			className={cn('pt-12 pb-12 sm:pt-20 sm:pb-16', className)}
 			{...attrs}
 		>
 			<Container className="relative">

@@ -64,11 +64,8 @@ export default function SiteHeader() {
 
 	return (
 		<>
-			{/* Turns dark green above a dark hero, except while the cream mobile menu is open (see globals.css). */}
-			<header
-				className="site-header relative z-50 transition-colors duration-300"
-				data-menu-open={open ? '' : undefined}
-			>
+			{/* Dark green on every page. Rounded at the bottom, except above the homepage hero, which carries on in the same colour (see globals.css). */}
+			<header className="site-header relative z-50 rounded-b-[2.5rem] bg-sage-950 sm:rounded-b-[3.5rem]">
 				<a
 					href="#main"
 					className="sr-only rounded bg-sage-900 px-4 py-2 text-cream-50 focus:not-sr-only focus:absolute focus:top-4 focus:left-4"
@@ -77,7 +74,7 @@ export default function SiteHeader() {
 				</a>
 
 				<div className="container-page flex items-center justify-between py-6 sm:py-8">
-					<Logo onClick={close} className="site-logo" />
+					<Logo onClick={close} />
 
 					<nav aria-label="Main" className="hidden sm:block">
 						<ul className="flex items-center gap-8 text-sm">
@@ -94,7 +91,7 @@ export default function SiteHeader() {
 						onClick={() => setOpen((value) => !value)}
 						aria-expanded={open}
 						aria-controls="mobile-menu"
-						className="text-sm font-medium text-sage-900 underline decoration-sage-300 underline-offset-[6px] sm:hidden"
+						className="text-sm font-medium text-cream-50 underline decoration-sage-600 underline-offset-[6px] sm:hidden"
 					>
 						{open ? 'Close' : 'Menu'}
 					</button>
@@ -104,7 +101,7 @@ export default function SiteHeader() {
 			<div
 				ref={menuRef}
 				id="mobile-menu"
-				className="fixed inset-0 z-40 hidden flex-col bg-cream-50 px-5 pt-28 pb-10 sm:hidden"
+				className="fixed inset-0 z-40 hidden flex-col bg-sage-950 px-5 pt-28 pb-10 sm:hidden"
 				aria-hidden={!open}
 				inert={!open}
 			>
@@ -121,7 +118,7 @@ export default function SiteHeader() {
 										aria-current={active ? 'page' : undefined}
 										className={cn(
 											'block py-1 font-serif text-4xl',
-											active ? 'text-sage-600' : 'text-sage-950',
+											active ? 'text-sage-300' : 'text-cream-50',
 										)}
 									>
 										{item.label}

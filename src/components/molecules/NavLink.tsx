@@ -33,7 +33,7 @@ export default function NavLink({
 			aria-current={active ? 'page' : undefined}
 			className={cn(
 				'link-underline pb-0.5 transition-colors duration-500',
-				active ? 'text-sage-950' : 'text-sage-700 hover:text-sage-950',
+				active ? 'text-cream-50' : 'text-sage-200 hover:text-cream-50',
 				className,
 			)}
 		>

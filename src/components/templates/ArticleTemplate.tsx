@@ -63,7 +63,7 @@ export default function ArticleTemplate({
 
 	return (
 		<article {...attrs}>
-			<header className="pt-6 pb-10 sm:pt-12">
+			<header className="pt-12 pb-10 sm:pt-20">
 				<Container narrow className="flex flex-col gap-6">
 					<Reveal onLoad>
 						<Link
