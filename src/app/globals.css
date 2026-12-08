@@ -126,7 +126,8 @@
 	visibility: hidden;
 }
 
-.js-anim [data-page] {
+/* A page with the dark hero isn't faded in (see PageTransition). */
+.js-anim [data-page]:not(:has([data-hero])) {
 	opacity: 0;
 }
 
