@@ -168,11 +168,16 @@ export const components = [
 		icon: 'block-star',
 		preview_field: 'headline',
 		schema: schema({
-			headline: text('Headline', { required: true, description: ACCENT }),
+			eyebrow: text('Small line above', {
+				description: 'For example: Hi, I’m',
+			}),
+			headline: text('Headline', {
+				required: true,
+				description: `Shown very large, for example your name. ${ACCENT}`,
+			}),
 			intro: textarea('Intro'),
 			images: images('Photos', {
-				description:
-					'Up to three photos: a large one and two small ones that float next to it.',
+				description: 'The first photo is shown large next to the headline.',
 			}),
 			buttons: bloks('Buttons', ['button'], { maximum: 2 }),
 		}),
