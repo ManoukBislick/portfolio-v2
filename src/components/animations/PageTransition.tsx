@@ -8,7 +8,11 @@ export interface PageTransitionProps {
 	children?: ReactNode;
 }
 
-/** Soft fade-and-rise every time a new page mounts. */
+/**
+ * Soft fade-and-rise every time a new page mounts. A page that starts with the
+ * dark hero is left alone: the hero has its own entrance, and fading it would
+ * make it lighter than the dark header above it for a moment.
+ */
 export default function PageTransition({ children }: PageTransitionProps) {
 	const ref = useRef<HTMLDivElement>(null);
 
@@ -17,6 +21,10 @@ export default function PageTransition({ children }: PageTransitionProps) {
 			markGsapReady();
 			const el = ref.current;
 			if (!el) return;
+			if (el.querySelector('[data-hero]')) {
+				gsap.set(el, { opacity: 1 });
+				return;
+			}
 			const mm = gsap.matchMedia();
 			mm.add(MOTION_OK, () => {
 				gsap.fromTo(
