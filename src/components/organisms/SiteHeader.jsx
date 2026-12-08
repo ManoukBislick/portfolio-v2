@@ -63,7 +63,11 @@ export default function SiteHeader() {
 
 	return (
 		<>
-			<header className="relative z-50">
+			{/* Turns dark green above a dark hero, except while the cream mobile menu is open (see globals.css). */}
+			<header
+				className="site-header relative z-50 transition-colors duration-300"
+				data-menu-open={open ? '' : undefined}
+			>
 				<a
 					href="#main"
 					className="sr-only rounded bg-sage-900 px-4 py-2 text-cream-50 focus:not-sr-only focus:absolute focus:top-4 focus:left-4"
@@ -72,7 +76,7 @@ export default function SiteHeader() {
 				</a>
 
 				<div className="container-page flex items-center justify-between py-6 sm:py-8">
-					<Logo onClick={close} />
+					<Logo onClick={close} className="site-logo" />
 
 					<nav aria-label="Main" className="hidden sm:block">
 						<ul className="flex items-center gap-8 text-sm">

@@ -6,6 +6,7 @@ export default function HeroBlok({ blok }) {
 	return (
 		<Hero
 			attrs={storyblokEditable(blok)}
+			eyebrow={blok.eyebrow}
 			headline={blok.headline}
 			intro={blok.intro}
 			images={(blok.images ?? [])

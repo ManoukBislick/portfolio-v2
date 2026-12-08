@@ -43,7 +43,8 @@ export const home = {
 	body: [
 		{
 			component: 'hero',
-			headline: 'Hi, I’m Manouk.',
+			eyebrow: 'Hi, I’m',
+			headline: 'Manouk *Bislick.*',
 			intro:
 				'I’m a frontend developer in the Netherlands. At work I build websites with a lot of attention to CSS. In my own time I explore Next.js, React, Storyblok and AI, and I write about it here.',
 			images: [
