@@ -68,7 +68,6 @@ export const SECTIONS = [
 	'text_image',
 	'rich_text',
 	'timeline',
-	'skills',
 	'featured_projects',
 	'latest_articles',
 	'project_grid',
@@ -235,20 +234,6 @@ export const components = [
 		}),
 	},
 	{
-		name: 'skills',
-		display_name: 'Skills',
-		is_root: false,
-		is_nestable: true,
-		group: 'sections',
-		icon: 'block-table',
-		preview_field: 'title',
-		schema: schema({
-			title: text('Title'),
-			intro: textarea('Intro'),
-			groups: bloks('Groups', ['skill_group']),
-		}),
-	},
-	{
 		name: 'featured_projects',
 		display_name: 'Selected projects',
 		is_root: false,
@@ -358,20 +343,13 @@ export const components = [
 			description: textarea('Description'),
 		}),
 	},
-	{
-		name: 'skill_group',
-		display_name: 'Skill group',
-		is_root: false,
-		is_nestable: true,
-		group: 'items',
-		icon: 'block-table',
-		preview_field: 'title',
-		schema: schema({
-			title: text('Title', { required: true }),
-			skills: textarea('Skills', { description: 'One skill per line.' }),
-		}),
-	},
 ];
 
-/** Components that came with the Storyblok blueprint and are no longer used. */
-export const BLUEPRINT_COMPONENTS = ['teaser', 'grid', 'feature'];
+/** Components that are no longer used: the Storyblok blueprint demos and the old Skills section. */
+export const BLUEPRINT_COMPONENTS = [
+	'teaser',
+	'grid',
+	'feature',
+	'skills',
+	'skill_group',
+];

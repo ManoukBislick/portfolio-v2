@@ -5,7 +5,7 @@ import ImageReveal from '@/components/animations/ImageReveal';
 import Parallax from '@/components/animations/Parallax';
 import SplitReveal from '@/components/animations/SplitReveal';
 
-/** A photo that drifts slightly with the scroll on one side, a heading and some text on the other. */
+/** A photo that stays in view on one side, a heading and some text on the other. */
 export default function TextImage({
 	title,
 	body,
@@ -18,7 +18,13 @@ export default function TextImage({
 	return (
 		<section className={cn('py-12 sm:py-16', className)} {...attrs}>
 			<Container className="grid items-start gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
-				<figure className={cn('w-full max-w-sm', reverse && 'md:order-2')}>
+				{/* On wider screens the photo stays in view while the text scrolls past, until the end of the section. */}
+				<figure
+					className={cn(
+						'w-full max-w-sm md:sticky md:top-16',
+						reverse && 'md:order-2',
+					)}
+				>
 					<Parallax speed={6}>
 						<ImageReveal className="aspect-[4/5] rounded-lg bg-sage-100">
 							<div className="relative size-full">

@@ -67,7 +67,7 @@ src/
   components/
     atoms/              Button, Heading, Text, Tag, Picture, Logo, Container
     molecules/          ProjectCard, ArticleCard, TimelineItem, SectionHeader, MetaList, NavLink
-    organisms/          Hero, Timeline, Skills, ProjectGrid, FeaturedProjects, LatestArticles …
+    organisms/          Hero, Timeline, ProjectGrid, FeaturedProjects, LatestArticles …
     templates/          ProjectTemplate, ArticleTemplate
     bloks/              one component per Storyblok component, plus the rich text renderer
     animations/         GSAP components: Reveal, SplitReveal, ImageReveal, Parallax, BotanicalLine, PageTransition

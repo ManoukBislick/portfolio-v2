@@ -260,7 +260,7 @@ async function seedStories(client) {
 	});
 }
 
-/** Remove the demo components from the blueprint once nothing uses them anymore. */
+/** Remove components we no longer use (blueprint demos, Skills) once nothing uses them anymore. */
 async function removeBlueprintComponents(client, existing) {
 	const leftovers = existing.filter((item) =>
 		BLUEPRINT_COMPONENTS.includes(item.name),
@@ -279,7 +279,7 @@ async function removeBlueprintComponents(client, existing) {
 			continue;
 		}
 		await client.delete(`/components/${component.id}`);
-		log(`  removed ${component.name} (blueprint demo, no longer used)`);
+		log(`  removed ${component.name} (no longer used)`);
 	}
 }
 
