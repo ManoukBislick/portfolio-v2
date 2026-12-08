@@ -1,7 +1,17 @@
+import type { EditableAttrs, ProjectCardData } from '@/types/content';
 import { cn } from '@/lib/utils';
 import { Button, Container } from '@/components/atoms';
 import { ProjectCard, SectionHeader } from '@/components/molecules';
 import Reveal from '@/components/animations/Reveal';
+
+export interface FeaturedProjectsProps {
+	title?: string;
+	intro?: string;
+	linkLabel?: string;
+	projects?: ProjectCardData[];
+	attrs?: EditableAttrs;
+	className?: string;
+}
 
 /** A few projects in a two-column grid, with a link to the full overview. */
 export default function FeaturedProjects({
@@ -11,7 +21,7 @@ export default function FeaturedProjects({
 	projects = [],
 	attrs,
 	className,
-}) {
+}: FeaturedProjectsProps) {
 	if (!projects.length) return null;
 
 	return (

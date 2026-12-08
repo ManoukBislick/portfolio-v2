@@ -16,6 +16,16 @@ const LEAVES = [
 	'M80 22 C 72 30, 70 44, 80 56 C 90 44, 88 30, 80 22 Z',
 ];
 
+export interface BotanicalLineProps {
+	className?: string;
+	/** Grow right away instead of when it scrolls into view. */
+	onLoad?: boolean;
+	delay?: number;
+	/** Mirror it horizontally. */
+	flip?: boolean;
+	leafFill?: string;
+}
+
 /**
  * A hand-drawn branch that grows itself: the stem draws first,
  * then each leaf unfurls and softly fills with colour.
@@ -26,8 +36,8 @@ export default function BotanicalLine({
 	delay = 0.3,
 	flip = false,
 	leafFill = 'var(--color-sage-100)',
-}) {
-	const ref = useRef(null);
+}: BotanicalLineProps) {
+	const ref = useRef<SVGSVGElement>(null);
 
 	useGSAP(
 		() => {
@@ -37,8 +47,8 @@ export default function BotanicalLine({
 			const mm = gsap.matchMedia();
 
 			mm.add(MOTION_OK, () => {
-				const stem = svg.querySelector('[data-stem]');
-				const leaves = svg.querySelectorAll('[data-leaf]');
+				const stem = svg.querySelector<SVGPathElement>('[data-stem]');
+				const leaves = svg.querySelectorAll<SVGPathElement>('[data-leaf]');
 
 				gsap.set([stem, ...leaves], { drawSVG: '0%' });
 				gsap.set(leaves, { fillOpacity: 0 });

@@ -1,11 +1,16 @@
+import type { ComponentPropsWithoutRef, ElementType } from 'react';
 import { cn } from '@/lib/utils';
+
+export interface TagProps extends ComponentPropsWithoutRef<'span'> {
+	as?: ElementType;
+}
 
 export default function Tag({
 	as: Element = 'span',
 	className,
 	children,
 	...rest
-}) {
+}: TagProps) {
 	return (
 		<Element
 			className={cn(

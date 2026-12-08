@@ -1,3 +1,4 @@
+import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
 import { site } from '@/lib/site';
@@ -49,7 +50,7 @@ const cormorant = localFont({
 	],
 });
 
-export const metadata = {
+export const metadata: Metadata = {
 	metadataBase: new URL(site.url),
 	title: {
 		default: `${site.name} — ${site.role}`,
@@ -63,7 +64,7 @@ export const metadata = {
 	},
 };
 
-export const viewport = {
+export const viewport: Viewport = {
 	themeColor: '#fcfbf6',
 };
 
@@ -73,7 +74,7 @@ export const viewport = {
  */
 const motionGuard = `(function(){try{var d=document.documentElement;if(window.matchMedia('(prefers-reduced-motion: no-preference)').matches){d.classList.add('js-anim');setTimeout(function(){if(!d.classList.contains('gsap-ready')){d.classList.remove('js-anim')}},4000)}}catch(e){}})();`;
 
-export default function RootLayout({ children }) {
+export default function RootLayout({ children }: LayoutProps<'/'>) {
 	return (
 		<html
 			lang="en"
@@ -83,9 +84,12 @@ export default function RootLayout({ children }) {
 			<head>
 				<InlineScript html={motionGuard} />
 			</head>
-			<body className="min-h-dvh overflow-x-clip">
+			{/* A column at least as tall as the screen: main grows, so the footer always sits at the bottom. */}
+			<body className="flex min-h-dvh flex-col overflow-x-clip">
 				<SiteHeader />
-				<main id="main">{children}</main>
+				<main id="main" className="flex-1">
+					{children}
+				</main>
 				<SiteFooter />
 			</body>
 		</html>

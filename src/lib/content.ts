@@ -1,5 +1,7 @@
 import { cache } from 'react';
 import { draftMode } from 'next/headers';
+import type { Article, Project } from '@/types/content';
+import type { ArticleContent, ProjectContent, Story } from '@/types/storyblok';
 import { getStoryblokApi, isStoryblokConfigured } from './storyblok';
 import {
 	formatDate,
@@ -20,7 +22,9 @@ import {
 export const REVALIDATE_SECONDS = 3600;
 
 /** Drafts while developing and in the Visual Editor, published content otherwise. */
-export async function getVersion() {
+type Version = 'draft' | 'published';
+
+export async function getVersion(): Promise<Version> {
 	if (process.env.NODE_ENV === 'development') return 'draft';
 	try {
 		return (await draftMode()).isEnabled ? 'draft' : 'published';
@@ -30,13 +34,20 @@ export async function getVersion() {
 	}
 }
 
-const fetchOptions = (version) =>
+const fetchOptions = (version: Version): RequestInit =>
 	version === 'draft'
 		? { cache: 'no-store' }
 		: { next: { revalidate: REVALIDATE_SECONDS, tags: ['storyblok'] } };
 
+/** Errors from the Storyblok client carry the HTTP status. */
+interface StoryblokError {
+	status?: number;
+	message?: string;
+	response?: string;
+}
+
 /** One story by its full slug, or null when it doesn't exist. */
-export const getStory = cache(async (slug) => {
+export const getStory = cache(async (slug: string): Promise<Story | null> => {
 	if (!isStoryblokConfigured) return null;
 	const version = await getVersion();
 	try {
@@ -45,17 +56,18 @@ export const getStory = cache(async (slug) => {
 			{ version },
 			fetchOptions(version),
 		);
-		return data.story ?? null;
-	} catch (error) {
+		return (data.story as Story | undefined) ?? null;
+	} catch (caught) {
+		const error = caught as StoryblokError;
 		if (error?.status === 404) return null;
 		throw new Error(
-			`Could not load "${slug}" from Storyblok: ${error?.message || error?.response || error}`,
+			`Could not load "${slug}" from Storyblok: ${error?.message || error?.response || caught}`,
 		);
 	}
 });
 
 // cache() compares arguments by identity, so the params are passed as a string.
-const getStoriesCached = cache(async (key) => {
+const getStoriesCached = cache(async (key: string): Promise<Story[]> => {
 	if (!isStoryblokConfigured) return [];
 	const version = await getVersion();
 	try {
@@ -64,19 +76,20 @@ const getStoriesCached = cache(async (key) => {
 			{ version, per_page: 100, ...JSON.parse(key) },
 			fetchOptions(version),
 		);
-		return data.stories ?? [];
-	} catch (error) {
+		return (data.stories as Story[] | undefined) ?? [];
+	} catch (caught) {
+		const error = caught as StoryblokError;
 		throw new Error(
-			`Could not load stories from Storyblok: ${error?.message || error?.response || error}`,
+			`Could not load stories from Storyblok: ${error?.message || error?.response || caught}`,
 		);
 	}
 });
 
-export const getStories = (params = {}) =>
+export const getStories = (params: Record<string, string | number> = {}) =>
 	getStoriesCached(JSON.stringify(params));
 
 /** Pages at the top level (like about), for the sitemap and static params. */
-export async function getPageStories() {
+export async function getPageStories(): Promise<Story[]> {
 	const stories = await getStories({ content_type: 'page', level: 1 });
 	return stories.filter((story) => story.slug !== 'home');
 }
@@ -86,10 +99,10 @@ export async function getPageStories() {
  * ------------------------------------------------------------- */
 
 /** A project story as the props the project components expect. */
-export function toProject(story) {
-	const c = story.content ?? {};
+export function toProject(story: Story): Project {
+	const c = (story.content ?? {}) as Partial<ProjectContent>;
 	const title = c.title || story.name;
-	const order = Number.parseFloat(c.order);
+	const order = Number.parseFloat(String(c.order ?? ''));
 	return {
 		id: story.uuid,
 		slug: story.slug,
@@ -105,14 +118,16 @@ export function toProject(story) {
 		url: resolveLink(c.url) || null,
 		featured: Boolean(c.featured),
 		order: Number.isFinite(order) ? order : 999,
-		gallery: (c.gallery ?? []).map((image) => toImage(image)).filter(Boolean),
+		gallery: (c.gallery ?? [])
+			.map((image) => toImage(image))
+			.filter((image) => image !== null),
 		seoDescription: c.seo_description || c.summary || '',
 		draft: !story.published_at,
 	};
 }
 
 /** All project stories, by `order` first and then the newest year. */
-export async function getProjectStories() {
+export async function getProjectStories(): Promise<Story[]> {
 	const stories = await getStories({
 		starts_with: 'projects/',
 		content_type: 'project',
@@ -127,7 +142,7 @@ export async function getProjectStories() {
 		.map(({ story }) => story);
 }
 
-export async function getProjects() {
+export async function getProjects(): Promise<Project[]> {
 	return (await getProjectStories()).map(toProject);
 }
 
@@ -135,19 +150,22 @@ export async function getProjects() {
  * Projects for a "Selected projects" section: the ones picked in Storyblok,
  * otherwise the ones marked as featured, otherwise simply the first ones.
  */
-export async function getFeaturedProjects({ uuids = [], limit = 4 } = {}) {
+export async function getFeaturedProjects({
+	uuids = [],
+	limit = 4,
+}: { uuids?: string[]; limit?: number } = {}): Promise<Project[]> {
 	const projects = await getProjects();
 	if (uuids.length) {
 		return uuids
 			.map((uuid) => projects.find((project) => project.id === uuid))
-			.filter(Boolean);
+			.filter((project) => project !== undefined);
 	}
 	const featured = projects.filter((project) => project.featured);
 	return (featured.length ? featured : projects).slice(0, limit);
 }
 
 /** The project after this one (wrapping around), for the "Next project" link. */
-export async function getNextProject(slug) {
+export async function getNextProject(slug: string): Promise<Project | null> {
 	const projects = await getProjects();
 	if (projects.length < 2) return null;
 	const index = projects.findIndex((project) => project.slug === slug);
@@ -158,12 +176,15 @@ export async function getNextProject(slug) {
  * Blog articles
  * ------------------------------------------------------------- */
 
-const articleDate = (story) =>
-	story.content?.date || story.first_published_at || story.created_at || '';
+const articleDate = (story: Story): string =>
+	(story.content as Partial<ArticleContent> | undefined)?.date ||
+	story.first_published_at ||
+	story.created_at ||
+	'';
 
 /** An article story as the props the blog components expect. */
-export function toArticle(story) {
-	const c = story.content ?? {};
+export function toArticle(story: Story): Article {
+	const c = (story.content ?? {}) as Partial<ArticleContent>;
 	const dateISO = String(articleDate(story)).slice(0, 10);
 	return {
 		id: story.uuid,
@@ -182,7 +203,7 @@ export function toArticle(story) {
 }
 
 /** All article stories, newest first. */
-export async function getArticleStories() {
+export async function getArticleStories(): Promise<Story[]> {
 	const stories = await getStories({
 		starts_with: 'blog/',
 		content_type: 'article',
@@ -192,12 +213,14 @@ export async function getArticleStories() {
 	);
 }
 
-export async function getArticles() {
+export async function getArticles(): Promise<Article[]> {
 	return (await getArticleStories()).map(toArticle);
 }
 
 /** The newer and older neighbours of an article, for the links at the bottom. */
-export async function getAdjacentArticles(slug) {
+export async function getAdjacentArticles(
+	slug: string,
+): Promise<{ newer: Article | null; older: Article | null }> {
 	const articles = await getArticles();
 	const index = articles.findIndex((article) => article.slug === slug);
 	return {

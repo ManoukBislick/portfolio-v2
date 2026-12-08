@@ -1,10 +1,18 @@
+import type { ImageData } from '@/types/content';
+import type { StoryblokAsset, StoryblokLink } from '@/types/storyblok';
+
+type ClassValue = string | false | null | undefined | ClassValue[];
+
 /** Join class names, skipping falsy values. */
-export function cn(...classes) {
-	return classes.flat().filter(Boolean).join(' ');
+export function cn(...classes: ClassValue[]): string {
+	return classes
+		.map((value) => (Array.isArray(value) ? cn(...value) : value))
+		.filter(Boolean)
+		.join(' ');
 }
 
 /** Turn an array or a comma/newline separated string into a clean list. */
-export function toList(value) {
+export function toList(value: unknown): string[] {
 	if (!value) return [];
 	if (Array.isArray(value))
 		return value.map((item) => String(item).trim()).filter(Boolean);
@@ -15,7 +23,10 @@ export function toList(value) {
 }
 
 /** Format a date string (`2026-10-05`) for display. */
-export function formatDate(value, options = {}) {
+export function formatDate(
+	value: string | null | undefined,
+	options: Intl.DateTimeFormatOptions = {},
+): string {
 	if (!value) return '';
 	const date = new Date(String(value).replace(' ', 'T'));
 	if (Number.isNaN(date.getTime())) return '';
@@ -28,18 +39,20 @@ export function formatDate(value, options = {}) {
 }
 
 /** Rough reading time for markdown / plain text. */
-export function readingTime(text = '') {
+export function readingTime(text = ''): number {
 	const words = String(text).trim().split(/\s+/).filter(Boolean).length;
 	return Math.max(1, Math.round(words / 220));
 }
 
 /** Is this an external URL? */
-export function isExternal(href = '') {
+export function isExternal(href = ''): boolean {
 	return /^(https?:)?\/\//.test(href) || href.startsWith('mailto:');
 }
 
 /** Turn a Storyblok link field into an href. Story links point to their page on this site. */
-export function resolveLink(link) {
+export function resolveLink(
+	link: StoryblokLink | string | null | undefined,
+): string {
 	if (!link) return '';
 	if (typeof link === 'string') return link;
 	if (link.linktype === 'email')
@@ -52,31 +65,47 @@ export function resolveLink(link) {
 	return link.url || link.cached_url || '';
 }
 
+/** A rich text node, loosely typed: only the fields needed to read out its text. */
+interface TextNode {
+	type?: string;
+	text?: string;
+	content?: TextNode[];
+}
+
 /** All text in a Storyblok rich text document, for the reading time. */
-export function richTextToPlain(node) {
+export function richTextToPlain(node: unknown): string {
 	if (!node) return '';
 	if (typeof node === 'string') return node;
-	if (node.type === 'code_block') return '';
-	if (node.text) return node.text;
-	return (node.content ?? []).map(richTextToPlain).join(' ');
+	const { type, text, content } = node as TextNode;
+	if (type === 'code_block') return '';
+	if (text) return text;
+	return (content ?? []).map(richTextToPlain).join(' ');
 }
 
 /** Does a rich text field contain anything? */
-export function hasRichText(doc) {
+export function hasRichText(doc: unknown): boolean {
 	return (
 		Boolean(richTextToPlain(doc).trim()) ||
 		JSON.stringify(doc ?? {}).includes('"type":"image"')
 	);
 }
 
+interface Size {
+	width: number;
+	height: number;
+}
+
 /** Storyblok stores the original size in the file name: /f/123/1600x1200/abc/photo.jpg */
-export function imageSize(src = '') {
+export function imageSize(src = ''): Size | null {
 	const match = String(src).match(/\/(\d+)x(\d+)\//);
 	return match ? { width: Number(match[1]), height: Number(match[2]) } : null;
 }
 
 /** Storyblok's focal point ("x1xy1:x2xy2") as a CSS object-position. */
-function focusToPosition(focus, size) {
+function focusToPosition(
+	focus: string | null | undefined,
+	size: Size | null,
+): string | undefined {
 	if (!focus || !size) return undefined;
 	const [start, end] = focus.split(':');
 	if (!start || !end) return undefined;
@@ -88,7 +117,10 @@ function focusToPosition(focus, size) {
 }
 
 /** A Storyblok asset as { src, alt, position, caption } for the Picture atom. */
-export function toImage(asset, fallbackAlt = '') {
+export function toImage(
+	asset: StoryblokAsset | null | undefined,
+	fallbackAlt = '',
+): ImageData | null {
 	if (!asset?.filename) return null;
 	return {
 		src: asset.filename,

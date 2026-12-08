@@ -1,5 +1,6 @@
 import { StoryblokServerComponent, StoryblokStory } from '@storyblok/react/rsc';
 import { getVersion } from '@/lib/content';
+import type { Story } from '@/types/storyblok';
 import './registry';
 
 /**
@@ -7,7 +8,11 @@ import './registry';
  * While developing and in the Visual Editor it also listens for changes,
  * so edits show up in the preview while you type.
  */
-export default async function StoryRenderer({ story }) {
+export default async function StoryRenderer({
+	story,
+}: {
+	story: Story | null | undefined;
+}) {
 	if (!story?.content) return null;
 	if ((await getVersion()) === 'draft' && story.id) {
 		return <StoryblokStory story={story} meta={story} />;

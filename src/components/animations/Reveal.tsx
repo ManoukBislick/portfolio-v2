@@ -1,7 +1,25 @@
 'use client';
 
 import { useRef } from 'react';
+import type { ComponentPropsWithoutRef, ElementType } from 'react';
 import { gsap, useGSAP, MOTION_OK, EASE, markGsapReady } from './gsap';
+
+export interface RevealProps extends Omit<
+	ComponentPropsWithoutRef<'div'>,
+	'onLoad'
+> {
+	as?: ElementType;
+	delay?: number;
+	/** How far it rises, in px. */
+	y?: number;
+	duration?: number;
+	/** Seconds between the direct children; reveals them one by one. */
+	stagger?: number;
+	/** ScrollTrigger start position. */
+	start?: string;
+	/** Play right away instead of when it scrolls into view. */
+	onLoad?: boolean;
+}
 
 /**
  * Fades and lifts its content into view once it scrolls into the viewport.
@@ -18,8 +36,8 @@ export default function Reveal({
 	start = 'top 88%',
 	onLoad = false,
 	...rest
-}) {
-	const ref = useRef(null);
+}: RevealProps) {
+	const ref = useRef<HTMLElement>(null);
 
 	useGSAP(
 		() => {

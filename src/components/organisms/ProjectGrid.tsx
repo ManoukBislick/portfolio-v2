@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import type { ProjectCardData } from '@/types/content';
 import { cn } from '@/lib/utils';
 import { ProjectCard } from '@/components/molecules';
 import {
@@ -10,13 +11,19 @@ import {
 	markGsapReady,
 } from '@/components/animations/gsap';
 
+export interface ProjectGridProps {
+	projects?: ProjectCardData[];
+	emptyText?: string;
+	className?: string;
+}
+
 /** All projects in a two-column grid that reveals on scroll. */
 export default function ProjectGrid({
 	projects = [],
 	emptyText = 'No projects yet.',
 	className,
-}) {
-	const gridRef = useRef(null);
+}: ProjectGridProps) {
+	const gridRef = useRef<HTMLDivElement>(null);
 
 	// First reveal on scroll.
 	useGSAP(

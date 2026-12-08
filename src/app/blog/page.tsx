@@ -1,5 +1,7 @@
+import type { Metadata } from 'next';
 import { getStory } from '@/lib/content';
 import { pageStoryMetadata } from '@/lib/metadata';
+import type { PageContent, Story } from '@/types/storyblok';
 import StoryRenderer from '@/components/bloks/StoryRenderer';
 
 export const revalidate = 3600;
@@ -13,10 +15,12 @@ const fallback = {
 			{ _uid: 'blog-list', component: 'article_list' },
 		],
 	},
-};
+} as Story<PageContent>; // Only `content` is read from it.
 
-export async function generateMetadata() {
-	return pageStoryMetadata((await getStory('blog/')) ?? fallback, '/blog');
+export async function generateMetadata(): Promise<Metadata> {
+	// The start page of the folder is a `page` story.
+	const story = (await getStory('blog/')) as Story<PageContent> | null;
+	return pageStoryMetadata(story ?? fallback, '/blog');
 }
 
 export default async function BlogPage() {

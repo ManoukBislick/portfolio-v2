@@ -11,3 +11,13 @@ export { default as SiteFooter } from './SiteFooter';
 export { default as SiteHeader } from './SiteHeader';
 export { default as TextImage } from './TextImage';
 export { default as Timeline } from './Timeline';
+
+export type { ArticleListProps } from './ArticleList';
+export type { FeaturedProjectsProps } from './FeaturedProjects';
+export type { GalleryProps } from './Gallery';
+export type { HeroProps } from './Hero';
+export type { LatestArticlesProps } from './LatestArticles';
+export type { PageHeroProps } from './PageHero';
+export type { ProjectGridProps } from './ProjectGrid';
+export type { TextImageProps } from './TextImage';
+export type { TimelineEntry, TimelineProps } from './Timeline';

@@ -1,10 +1,22 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { StoryblokServerRichText } from '@storyblok/react/rsc';
+import type { StoryblokReactRichTextProps } from '@storyblok/react/rsc';
 import { cn, hasRichText, isExternal } from '@/lib/utils';
+import type { RichTextDoc } from '@/types/storyblok';
+
+type LinkAttrs = StoryblokReactRichTextProps<'link'>['attrs'];
 
 /** Links in rich text: pages on this site open normally, other sites in a new tab. */
-function RichLink({ attrs = {}, children }) {
-	const { href = '', linktype, anchor } = attrs;
+function RichLink({
+	attrs = {},
+	children,
+}: {
+	attrs?: Partial<LinkAttrs>;
+	children?: ReactNode;
+}) {
+	const { linktype, anchor } = attrs;
+	const href = attrs.href ?? '';
 	if (linktype === 'story') {
 		const path = String(href || '')
 			.replace(/^\/?/, '/')
@@ -26,7 +38,13 @@ function RichLink({ attrs = {}, children }) {
 }
 
 /** A Storyblok rich text field with the long-form typography of the site. */
-export default function RichText({ document, className }) {
+export default function RichText({
+	document,
+	className,
+}: {
+	document: RichTextDoc | undefined;
+	className?: string;
+}) {
 	if (!hasRichText(document)) return null;
 	return (
 		<div className={cn('prose-calm', className)}>

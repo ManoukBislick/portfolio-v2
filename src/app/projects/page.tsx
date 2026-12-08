@@ -1,5 +1,7 @@
+import type { Metadata } from 'next';
 import { getStory } from '@/lib/content';
 import { pageStoryMetadata } from '@/lib/metadata';
+import type { PageContent, Story } from '@/types/storyblok';
 import StoryRenderer from '@/components/bloks/StoryRenderer';
 
 export const revalidate = 3600;
@@ -13,13 +15,12 @@ const fallback = {
 			{ _uid: 'projects-grid', component: 'project_grid' },
 		],
 	},
-};
+} as Story<PageContent>; // Only `content` is read from it.
 
-export async function generateMetadata() {
-	return pageStoryMetadata(
-		(await getStory('projects/')) ?? fallback,
-		'/projects',
-	);
+export async function generateMetadata(): Promise<Metadata> {
+	// The start page of the folder is a `page` story.
+	const story = (await getStory('projects/')) as Story<PageContent> | null;
+	return pageStoryMetadata(story ?? fallback, '/projects');
 }
 
 export default async function ProjectsPage() {

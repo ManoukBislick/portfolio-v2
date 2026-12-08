@@ -13,7 +13,12 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { markdownToStoryblokRichtext } from '@storyblok/richtext/markdown-parser';
-import { createClient, ensureFolder, findStory } from '../storyblok/mapi.mjs';
+import {
+	createClient,
+	ensureFolder,
+	findStory,
+	type MapiStory,
+} from '../storyblok/mapi.ts';
 
 const DRAFTS = 'drafts';
 const args = process.argv.slice(2);
@@ -21,10 +26,13 @@ const FORCE = args.includes('--force');
 const files = args.filter((arg) => !arg.startsWith('--'));
 
 /** Split a draft into its header fields and the Markdown body. */
-function parseDraft(source) {
+function parseDraft(source: string): {
+	fields: Record<string, string>;
+	body: string;
+} {
 	const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
 	if (!match) return { fields: {}, body: source.trim() };
-	const fields = {};
+	const fields: Record<string, string> = {};
 	for (const line of match[1].split(/\r?\n/)) {
 		const pair = line.match(/^([a-z_]+):\s*(.*)$/i);
 		if (!pair) continue;
@@ -35,7 +43,7 @@ function parseDraft(source) {
 	return { fields, body: match[2].trim() };
 }
 
-function draftFiles() {
+function draftFiles(): string[] {
 	if (files.length) return files;
 	if (!existsSync(DRAFTS)) return [];
 	return readdirSync(DRAFTS)
@@ -44,7 +52,7 @@ function draftFiles() {
 		.map((file) => path.join(DRAFTS, file));
 }
 
-async function main() {
+async function main(): Promise<void> {
 	const list = draftFiles();
 	if (!list.length) {
 		console.log('No drafts found in drafts/.');
@@ -88,10 +96,10 @@ async function main() {
 		};
 
 		const { story: saved } = existing
-			? await client.put(`/stories/${existing.id}`, {
+			? await client.put<{ story: MapiStory }>(`/stories/${existing.id}`, {
 					story: { ...story, id: existing.id },
 				})
-			: await client.post('/stories', { story });
+			: await client.post<{ story: MapiStory }>('/stories', { story });
 
 		console.log(`${existing ? 'updated' : 'added'} "${title}" as a draft`);
 		console.log(
@@ -101,6 +109,8 @@ async function main() {
 }
 
 main().catch((error) => {
-	console.error(`\nSomething went wrong: ${error.message}\n`);
+	console.error(
+		`\nSomething went wrong: ${error instanceof Error ? error.message : error}\n`,
+	);
 	process.exit(1);
 });

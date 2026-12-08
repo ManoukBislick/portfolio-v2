@@ -1,3 +1,5 @@
+import type { ReactElement } from 'react';
+
 const icons = {
 	github: (
 		<path
@@ -9,10 +11,17 @@ const icons = {
 	linkedin: (
 		<path d="M6.94 5a1.94 1.94 0 1 1-3.88 0 1.94 1.94 0 0 1 3.88 0ZM3.28 8.75h3.32V21H3.28V8.75Zm5.64 0h3.18v1.68h.045c.443-.84 1.524-1.726 3.137-1.726C18.75 8.704 20 10.63 20 13.63V21h-3.32v-6.63c0-1.582-.028-3.617-2.204-3.617-2.207 0-2.546 1.724-2.546 3.503V21H8.92V8.75Z" />
 	),
-};
+} satisfies Record<string, ReactElement>;
+
+export type SocialIconName = keyof typeof icons;
+
+interface SocialIconProps {
+	name: SocialIconName;
+	className?: string;
+}
 
 /** Brand glyphs for the footer's social links. `name` is a key of `icons` (e.g. 'github'). */
-export default function SocialIcon({ name, className }) {
+export default function SocialIcon({ name, className }: SocialIconProps) {
 	const path = icons[name];
 	if (!path) return null;
 

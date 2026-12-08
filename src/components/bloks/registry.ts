@@ -1,4 +1,5 @@
 import { setComponents } from '@storyblok/react/rsc';
+import type { SbReactComponentsMap } from '@storyblok/react/rsc';
 
 import ArticleBlok from './ArticleBlok';
 import ArticleListBlok from './ArticleListBlok';
@@ -15,7 +16,7 @@ import TimelineBlok from './TimelineBlok';
 
 /**
  * Storyblok component name → React component.
- * The fields of each component are defined in scripts/storyblok/schema.mjs.
+ * The fields of each component are defined in scripts/storyblok/schema.ts.
  * Buttons and timeline items are rendered by their parent section.
  */
 export const bloks = {
@@ -33,6 +34,6 @@ export const bloks = {
 	latest_articles: LatestArticlesBlok,
 	project_grid: ProjectGridBlok,
 	article_list: ArticleListBlok,
-};
+} satisfies SbReactComponentsMap;
 
 setComponents(bloks);

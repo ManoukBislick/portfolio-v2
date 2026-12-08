@@ -10,7 +10,7 @@ export const isStoryblokConfigured = Boolean(token);
 
 /**
  * The Storyblok API client. The token is only used on the server.
- * Blok components are registered in src/components/bloks/registry.js.
+ * Blok components are registered in src/components/bloks/registry.ts.
  */
 export const getStoryblokApi = storyblokInit({
 	accessToken: token,
@@ -21,7 +21,7 @@ export const getStoryblokApi = storyblokInit({
 		region: env('STORYBLOK_REGION') || 'eu',
 		// Spaces made with the Storyblok blueprint pass their API address this way.
 		endpoint: baseUrl ? `${new URL(baseUrl).origin}/v2` : undefined,
-		// Next.js does the caching (see src/lib/content.js).
+		// Next.js does the caching (see src/lib/content.ts).
 		cache: { type: 'none', cv: 'manual' },
 	},
 });

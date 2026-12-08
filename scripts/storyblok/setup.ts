@@ -12,23 +12,50 @@
  */
 import { randomUUID } from 'node:crypto';
 import { markdownToStoryblokRichtext } from '@storyblok/richtext/markdown-parser';
-import { BLUEPRINT_COMPONENTS, components, GROUPS } from './schema.mjs';
-import { createClient, ensureFolder, findStory, uploadAsset } from './mapi.mjs';
-import * as seed from './seed.mjs';
+import { BLUEPRINT_COMPONENTS, components, GROUPS } from './schema.ts';
+import {
+	createClient,
+	ensureFolder,
+	findStory,
+	MapiError,
+	uploadAsset,
+	type AssetValue,
+	type MapiClient,
+	type MapiStory,
+} from './mapi.ts';
+import * as seed from './seed.ts';
+import type { AssetMarker, StoryLinkMarker } from './seed.ts';
+
+interface MapiComponent {
+	id: number;
+	name: string;
+}
+
+interface Space {
+	name: string;
+	domain?: string;
+	environments?: Array<{ name: string; location: string }>;
+}
+
+/** A story we know the uuid and full slug of, for story links. */
+type KnownStory = Pick<MapiStory, 'uuid' | 'full_slug'>;
+
+const message = (error: unknown) =>
+	error instanceof Error ? error.message : String(error);
 
 const args = new Set(process.argv.slice(2));
 const DRY = args.has('--dry-run');
 const FORCE = args.has('--force');
 const ONLY_COMPONENTS = args.has('--components');
 
-const log = (...parts) => console.log(...parts);
+const log = (...parts: unknown[]) => console.log(...parts);
 
 /** Stories created or found during this run, by full slug (for story links). */
-const known = new Map();
+const known = new Map<string, KnownStory>();
 /** Uploaded placeholder images, by file path. */
-const uploads = new Map();
+const uploads = new Map<string, AssetValue | null>();
 
-async function asset(client, marker) {
+async function asset(client: MapiClient, marker: AssetMarker) {
 	if (DRY)
 		return { filename: marker.$asset, alt: marker.alt, fieldtype: 'asset' };
 	if (!uploads.has(marker.$asset)) {
@@ -38,7 +65,7 @@ async function asset(client, marker) {
 				await uploadAsset(client, { file: marker.$asset }),
 			);
 		} catch (error) {
-			log(`  ! could not upload ${marker.$asset}: ${error.message}`);
+			log(`  ! could not upload ${marker.$asset}: ${message(error)}`);
 			uploads.set(marker.$asset, null);
 		}
 	}
@@ -47,7 +74,7 @@ async function asset(client, marker) {
 	return { ...uploaded, alt: marker.alt || '', title: marker.title || '' };
 }
 
-function link(marker) {
+function link(marker: StoryLinkMarker) {
 	const story = known.get(marker.$story);
 	if (!story) {
 		const url = `/${marker.$story.replace(/\/$/, '')}`;
@@ -68,19 +95,20 @@ function link(marker) {
 	};
 }
 
-/** Turn the markers in seed.mjs into real Storyblok field values. */
-async function prepare(client, value) {
+/** Turn the markers in seed.ts into real Storyblok field values. */
+async function prepare(client: MapiClient, value: unknown): Promise<unknown> {
 	if (Array.isArray(value)) {
 		const list = [];
 		for (const item of value) list.push(await prepare(client, item));
 		return list;
 	}
 	if (!value || typeof value !== 'object') return value;
-	if ('$asset' in value) return asset(client, value);
-	if ('$story' in value) return link(value);
-	if ('$markdown' in value) return markdownToStoryblokRichtext(value.$markdown);
+	if ('$asset' in value) return asset(client, value as AssetMarker);
+	if ('$story' in value) return link(value as StoryLinkMarker);
+	if ('$markdown' in value)
+		return markdownToStoryblokRichtext(String(value.$markdown));
 
-	const next = {};
+	const next: Record<string, unknown> = {};
 	for (const [key, child] of Object.entries(value))
 		next[key] = await prepare(client, child);
 	if (next.component && !next._uid) next._uid = randomUUID();
@@ -88,27 +116,32 @@ async function prepare(client, value) {
 }
 
 /** True when a story is empty or still has the demo content from the Storyblok blueprint. */
-const isBlueprintContent = (story) =>
+const isBlueprintContent = (story: MapiStory | null) =>
 	story?.content?.component === 'page' &&
 	(!story.content.body?.length ||
 		/"component":"(teaser|grid|feature)"/.test(JSON.stringify(story.content)));
 
-async function pushComponents(client) {
+async function pushComponents(client: MapiClient): Promise<MapiComponent[]> {
 	log('\nComponents');
-	const { component_groups: groups = [] } =
-		await client.get('/component_groups');
-	const groupUuid = {};
+	const { component_groups: groups = [] } = await client.get<{
+		component_groups?: Array<{ name: string; uuid: string }>;
+	}>('/component_groups');
+	const groupUuid: Record<string, string | undefined> = {};
 	for (const [key, name] of Object.entries(GROUPS)) {
 		let group = groups.find((item) => item.name === name);
 		if (!group && !DRY) {
-			({ component_group: group } = await client.post('/component_groups', {
+			({ component_group: group } = await client.post<{
+				component_group: { name: string; uuid: string };
+			}>('/component_groups', {
 				component_group: { name },
 			}));
 		}
 		groupUuid[key] = group?.uuid;
 	}
 
-	const { components: existing = [] } = await client.get('/components');
+	const { components: existing = [] } = await client.get<{
+		components?: MapiComponent[];
+	}>('/components');
 	for (const { group, ...definition } of components) {
 		const payload = {
 			...definition,
@@ -133,8 +166,19 @@ async function pushComponents(client) {
 	return existing;
 }
 
+interface UpsertOptions {
+	fullSlug: string;
+	name: string;
+	slug: string;
+	parentId?: number;
+	content: unknown;
+	publish?: boolean;
+	startpage?: boolean;
+	path?: string;
+}
+
 async function upsertStory(
-	client,
+	client: MapiClient,
 	{
 		fullSlug,
 		name,
@@ -144,12 +188,12 @@ async function upsertStory(
 		publish = true,
 		startpage = false,
 		path,
-	},
-) {
+	}: UpsertOptions,
+): Promise<MapiStory | null> {
 	const found = await findStory(client, fullSlug);
 	// The list endpoint leaves out the content, so load the full story.
 	const existing = found
-		? (await client.get(`/stories/${found.id}`)).story
+		? (await client.get<{ story: MapiStory }>(`/stories/${found.id}`)).story
 		: null;
 	if (existing && !FORCE && !isBlueprintContent(existing)) {
 		log(`  skipped ${fullSlug} (already exists, use --force to overwrite)`);
@@ -174,11 +218,11 @@ async function upsertStory(
 	};
 	const body = { story, ...(publish ? { publish: 1 } : {}) };
 	const { story: saved } = existing
-		? await client.put(`/stories/${existing.id}`, {
+		? await client.put<{ story: MapiStory }>(`/stories/${existing.id}`, {
 				...body,
 				story: { ...story, id: existing.id },
 			})
-		: await client.post('/stories', body);
+		: await client.post<{ story: MapiStory }>('/stories', body);
 
 	known.set(fullSlug, saved);
 	log(
@@ -187,7 +231,7 @@ async function upsertStory(
 	return saved;
 }
 
-async function seedStories(client) {
+async function seedStories(client: MapiClient): Promise<void> {
 	log('\nProjects');
 	const projectsFolder = DRY
 		? { id: 0 }
@@ -261,13 +305,16 @@ async function seedStories(client) {
 }
 
 /** Remove components we no longer use (blueprint demos, Skills) once nothing uses them anymore. */
-async function removeBlueprintComponents(client, existing) {
+async function removeBlueprintComponents(
+	client: MapiClient,
+	existing: MapiComponent[],
+): Promise<void> {
 	const leftovers = existing.filter((item) =>
 		BLUEPRINT_COMPONENTS.includes(item.name),
 	);
 	if (!leftovers.length) return;
 	for (const component of leftovers) {
-		const { stories = [] } = await client.get(
+		const { stories = [] } = await client.get<{ stories?: MapiStory[] }>(
 			`/stories?contain_component=${component.name}&per_page=1`,
 		);
 		if (stories.length) {
@@ -284,7 +331,10 @@ async function removeBlueprintComponents(client, existing) {
 }
 
 /** Add preview URLs to the Visual Editor: your local dev server and the live site. */
-async function configureVisualEditor(client, space) {
+async function configureVisualEditor(
+	client: MapiClient,
+	space: Space,
+): Promise<void> {
 	log('\nVisual Editor');
 	const environments = space.environments ?? [];
 	const wanted = [
@@ -314,15 +364,15 @@ async function configureVisualEditor(client, space) {
 		missing.forEach((item) => log(`  added preview URL ${item.location}`));
 	} catch (error) {
 		log(
-			`  could not add the preview URLs (${error.status}). Add them yourself under Settings → Visual Editor:`,
+			`  could not add the preview URLs (${error instanceof MapiError ? error.status : message(error)}). Add them yourself under Settings → Visual Editor:`,
 		);
 		missing.forEach((item) => log(`    ${item.location}`));
 	}
 }
 
-async function main() {
+async function main(): Promise<void> {
 	const client = createClient();
-	const { space } = await client.get('');
+	const { space } = await client.get<{ space: Space }>('');
 	log(
 		`Storyblok space "${space.name}" (${client.spaceId}, ${client.region})${DRY ? ', dry run' : ''}`,
 	);
@@ -342,6 +392,6 @@ async function main() {
 }
 
 main().catch((error) => {
-	console.error(`\nSomething went wrong: ${error.message}\n`);
+	console.error(`\nSomething went wrong: ${message(error)}\n`);
 	process.exit(1);
 });

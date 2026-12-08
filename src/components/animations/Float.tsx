@@ -1,7 +1,18 @@
 'use client';
 
 import { useRef } from 'react';
+import type { ComponentPropsWithoutRef, ElementType } from 'react';
 import { gsap, useGSAP, MOTION_OK } from './gsap';
+
+export interface FloatProps extends ComponentPropsWithoutRef<'div'> {
+	as?: ElementType;
+	/** How far it drifts up, in px. */
+	amount?: number;
+	/** How far it tilts, in degrees. */
+	rotate?: number;
+	duration?: number;
+	delay?: number;
+}
 
 /** A slow up-and-down drift, like a leaf on water. */
 export default function Float({
@@ -13,8 +24,8 @@ export default function Float({
 	duration = 4.5,
 	delay = 0,
 	...rest
-}) {
-	const ref = useRef(null);
+}: FloatProps) {
+	const ref = useRef<HTMLElement>(null);
 
 	useGSAP(
 		() => {

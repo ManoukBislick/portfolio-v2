@@ -2,7 +2,7 @@ import { Container } from '@/components/atoms';
 import { isStoryblokConfigured } from '@/lib/storyblok';
 
 /** Shown while developing when Storyblok isn't connected yet or the page is missing. */
-export default function SetupNotice({ slug }) {
+export default function SetupNotice({ slug }: { slug: string }) {
 	return (
 		<section className="pt-10 pb-24 sm:pt-20">
 			<Container className="flex max-w-2xl flex-col gap-4 text-sage-800">

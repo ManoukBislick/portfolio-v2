@@ -1,11 +1,16 @@
 'use client';
 
 import { useRef } from 'react';
+import type { ReactNode } from 'react';
 import { gsap, useGSAP, MOTION_OK, markGsapReady } from './gsap';
 
+export interface PageTransitionProps {
+	children?: ReactNode;
+}
+
 /** Soft fade-and-rise every time a new page mounts. */
-export default function PageTransition({ children }) {
-	const ref = useRef(null);
+export default function PageTransition({ children }: PageTransitionProps) {
+	const ref = useRef<HTMLDivElement>(null);
 
 	useGSAP(
 		() => {

@@ -1,12 +1,68 @@
 /**
  * A small client for the Storyblok Management API, used by the setup and blog scripts.
  * Needs STORYBLOK_MANAGEMENT_TOKEN (a personal access token) and STORYBLOK_SPACE_ID,
- * read from .env.local or .env so the scripts run with plain `node`.
+ * read from .env.local or .env so the scripts run with plain `node` (Node strips the types).
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-export function loadEnv(root = process.cwd()) {
+/** A story as the Management API returns it. Only the fields the scripts use. */
+export interface MapiStory {
+	id: number;
+	uuid: string;
+	name?: string;
+	slug?: string;
+	full_slug: string;
+	published?: boolean;
+	unpublished_changes?: boolean;
+	content?: { component?: string; body?: unknown[]; [key: string]: unknown };
+}
+
+/** The value an asset field expects. */
+export interface AssetValue {
+	id: number;
+	alt: string;
+	name: string;
+	focus: string;
+	title: string;
+	source: string;
+	filename: string;
+	copyright: string;
+	fieldtype: 'asset';
+	meta_data: Record<string, unknown>;
+	is_external_url: boolean;
+}
+
+interface MapiAsset {
+	id: number;
+	filename?: string;
+}
+
+/** An error from the Management API, with the HTTP status and the response body. */
+export class MapiError extends Error {
+	status: number;
+	data: unknown;
+
+	constructor(message: string, status: number, data: unknown) {
+		super(message);
+		this.status = status;
+		this.data = data;
+	}
+}
+
+export interface MapiClient {
+	get<T = Record<string, unknown>>(endpoint: string): Promise<T>;
+	post<T = Record<string, unknown>>(
+		endpoint: string,
+		body: unknown,
+	): Promise<T>;
+	put<T = Record<string, unknown>>(endpoint: string, body: unknown): Promise<T>;
+	delete<T = Record<string, unknown>>(endpoint: string): Promise<T>;
+	region: string;
+	spaceId: string;
+}
+
+export function loadEnv(root = process.cwd()): void {
 	for (const file of ['.env.local', '.env']) {
 		const full = path.join(root, file);
 		if (!existsSync(full)) continue;
@@ -18,17 +74,19 @@ export function loadEnv(root = process.cwd()) {
 	}
 }
 
-const HOSTS = {
+const HOSTS: Record<string, string> = {
 	eu: 'https://mapi.storyblok.com',
 	us: 'https://api-us.storyblok.com',
 	ca: 'https://api-ca.storyblok.com',
 	ap: 'https://api-ap.storyblok.com',
 };
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const filled = (value) => Boolean(value && !value.startsWith('<'));
+const sleep = (ms: number) =>
+	new Promise<void>((resolve) => setTimeout(resolve, ms));
+const filled = (value: string | undefined): value is string =>
+	Boolean(value && !value.startsWith('<'));
 
-export function createClient() {
+export function createClient(): MapiClient {
 	loadEnv();
 	const token = process.env.STORYBLOK_MANAGEMENT_TOKEN;
 	const spaceId = process.env.STORYBLOK_SPACE_ID;
@@ -48,21 +106,29 @@ export function createClient() {
 	const host = process.env.STORYBLOK_MAPI_URL || HOSTS[region] || HOSTS.eu;
 	const base = `${host}/v1/spaces/${spaceId}`;
 
-	async function request(method, endpoint, body, attempt = 0) {
+	async function request<T>(
+		method: string,
+		endpoint: string,
+		body?: unknown,
+		attempt = 0,
+	): Promise<T> {
 		const response = await fetch(`${base}${endpoint}`, {
 			method,
-			headers: { Authorization: token, 'Content-Type': 'application/json' },
+			headers: {
+				Authorization: token as string,
+				'Content-Type': 'application/json',
+			},
 			body: body ? JSON.stringify(body) : undefined,
 		});
 
 		// The Management API allows a few requests per second; wait and retry.
 		if (response.status === 429 && attempt < 6) {
 			await sleep(700 * (attempt + 1));
-			return request(method, endpoint, body, attempt + 1);
+			return request<T>(method, endpoint, body, attempt + 1);
 		}
 
 		const text = await response.text();
-		let data = {};
+		let data: unknown = {};
 		try {
 			data = text ? JSON.parse(text) : {};
 		} catch {
@@ -75,40 +141,52 @@ export function createClient() {
 					: response.status === 404 && endpoint === ''
 						? ' (check STORYBLOK_SPACE_ID and STORYBLOK_REGION)'
 						: '';
-			const error = new Error(
+			throw new MapiError(
 				`${method} ${endpoint || '/'} → ${response.status}${hint}: ${text.slice(0, 300)}`,
+				response.status,
+				data,
 			);
-			error.status = response.status;
-			error.data = data;
-			throw error;
 		}
 		await sleep(150);
-		return data;
+		// The caller states the shape it expects; the API isn't typed.
+		return data as T;
 	}
 
 	return {
-		get: (endpoint) => request('GET', endpoint),
-		post: (endpoint, body) => request('POST', endpoint, body),
-		put: (endpoint, body) => request('PUT', endpoint, body),
-		delete: (endpoint) => request('DELETE', endpoint),
+		get: <T>(endpoint: string) => request<T>('GET', endpoint),
+		post: <T>(endpoint: string, body: unknown) =>
+			request<T>('POST', endpoint, body),
+		put: <T>(endpoint: string, body: unknown) =>
+			request<T>('PUT', endpoint, body),
+		delete: <T>(endpoint: string) => request<T>('DELETE', endpoint),
 		region,
 		spaceId,
 	};
 }
 
 /** A story by its full slug, or null. Folders have no trailing slash, start pages do. */
-export async function findStory(client, fullSlug) {
-	const { stories = [] } = await client.get(
+export async function findStory(
+	client: MapiClient,
+	fullSlug: string,
+): Promise<MapiStory | null> {
+	const { stories = [] } = await client.get<{ stories?: MapiStory[] }>(
 		`/stories?with_slug=${encodeURIComponent(fullSlug)}&per_page=1`,
 	);
 	return stories[0] ?? null;
 }
 
 /** Find or create a folder at the root of the space. */
-export async function ensureFolder(client, { name, slug, defaultRoot }) {
+export async function ensureFolder(
+	client: MapiClient,
+	{
+		name,
+		slug,
+		defaultRoot,
+	}: { name: string; slug: string; defaultRoot: string },
+): Promise<MapiStory> {
 	const existing = await findStory(client, slug);
 	if (existing) return existing;
-	const { story } = await client.post('/stories', {
+	const { story } = await client.post<{ story: MapiStory }>('/stories', {
 		story: { name, slug, is_folder: true, default_root: defaultRoot },
 	});
 	return story;
@@ -118,9 +196,16 @@ export async function ensureFolder(client, { name, slug, defaultRoot }) {
  * Upload a file to the asset library (or reuse one with the same name)
  * and return the value an asset field expects.
  */
-export async function uploadAsset(client, { file, alt = '', title = '' }) {
+export async function uploadAsset(
+	client: MapiClient,
+	{
+		file,
+		alt = '',
+		title = '',
+	}: { file: string; alt?: string; title?: string },
+): Promise<AssetValue> {
 	const filename = path.basename(file);
-	const { assets = [] } = await client.get(
+	const { assets = [] } = await client.get<{ assets?: MapiAsset[] }>(
 		`/assets?search=${encodeURIComponent(filename)}&per_page=25`,
 	);
 	let asset = assets.find((item) => item.filename?.endsWith(`/${filename}`));
@@ -131,10 +216,14 @@ export async function uploadAsset(client, { file, alt = '', title = '' }) {
 			.toString('utf8', 0, 2000)
 			.match(/viewBox="[\d.]+ [\d.]+ ([\d.]+) ([\d.]+)"/);
 		const size = svgBox
-			? `${Math.round(svgBox[1])}x${Math.round(svgBox[2])}`
+			? `${Math.round(Number(svgBox[1]))}x${Math.round(Number(svgBox[2]))}`
 			: '';
 
-		const signed = await client.post('/assets', {
+		const signed = await client.post<{
+			id: number;
+			post_url: string;
+			fields: Record<string, string>;
+		}>('/assets', {
 			filename,
 			size,
 			validate_upload: 1,
@@ -156,8 +245,10 @@ export async function uploadAsset(client, { file, alt = '', title = '' }) {
 			throw new Error(`Upload of ${filename} failed with ${upload.status}`);
 		}
 		await client.get(`/assets/${signed.id}/finish_upload`);
-		asset = await client.get(`/assets/${signed.id}`);
-		if (asset.asset) asset = asset.asset;
+		const loaded = await client.get<MapiAsset & { asset?: MapiAsset }>(
+			`/assets/${signed.id}`,
+		);
+		asset = loaded.asset ?? loaded;
 	}
 
 	return {

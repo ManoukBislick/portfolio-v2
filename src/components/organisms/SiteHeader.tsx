@@ -12,15 +12,15 @@ import { gsap, useGSAP, MOTION_OK } from '@/components/animations/gsap';
 
 export default function SiteHeader() {
 	const [open, setOpen] = useState(false);
-	const menuRef = useRef(null);
-	const menuTl = useRef(null);
+	const menuRef = useRef<HTMLDivElement>(null);
+	const menuTl = useRef<gsap.core.Timeline | null>(null);
 	const pathname = usePathname() || '/';
 
 	// Mobile menu: fades in, links rise one after another.
 	useGSAP(() => {
 		const menu = menuRef.current;
 		if (!menu) return;
-		const links = menu.querySelectorAll('[data-menu-item]');
+		const links = menu.querySelectorAll<HTMLElement>('[data-menu-item]');
 		const reduce = !window.matchMedia(MOTION_OK).matches;
 
 		menuTl.current = gsap
@@ -54,7 +54,8 @@ export default function SiteHeader() {
 		document.documentElement.style.overflow = open ? 'hidden' : '';
 
 		if (!open) return;
-		const onKey = (event) => event.key === 'Escape' && setOpen(false);
+		const onKey = (event: KeyboardEvent) =>
+			event.key === 'Escape' && setOpen(false);
 		window.addEventListener('keydown', onKey);
 		return () => window.removeEventListener('keydown', onKey);
 	}, [open]);

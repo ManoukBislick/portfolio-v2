@@ -1,9 +1,13 @@
 import { storyblokEditable } from '@storyblok/react/rsc';
 import { toImage } from '@/lib/utils';
 import { TextImage } from '@/components/organisms';
+import type {
+	BlokProps,
+	TextImageBlok as TextImageBlokData,
+} from '@/types/storyblok';
 import RichText from './RichText';
 
-export default function TextImageBlok({ blok }) {
+export default function TextImageBlok({ blok }: BlokProps<TextImageBlokData>) {
 	return (
 		<TextImage
 			attrs={storyblokEditable(blok)}

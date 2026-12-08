@@ -10,7 +10,7 @@ import { env } from '@/lib/env';
  * Storyblok signs every preview request with the space's preview token,
  * so only the Visual Editor can switch draft mode on.
  */
-function isSignedByStoryblok(params) {
+function isSignedByStoryblok(params: URLSearchParams): boolean {
 	const token = env('STORYBLOK_DELIVERY_API_TOKEN');
 	const spaceId = params.get('_storyblok_tk[space_id]');
 	const timestamp = params.get('_storyblok_tk[timestamp]');
@@ -28,7 +28,7 @@ function isSignedByStoryblok(params) {
 	);
 }
 
-export async function GET(request) {
+export async function GET(request: Request) {
 	const url = new URL(request.url);
 
 	// Storyblok adds its own "?…" to the preview URL, which can end up inside `slug`.

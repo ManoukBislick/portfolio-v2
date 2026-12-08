@@ -1,7 +1,18 @@
 import { cn } from '@/lib/utils';
 
+export interface MetaItem {
+	label: string;
+	/** Empty values (and empty lists) are left out. */
+	value?: string | string[] | null;
+}
+
+export interface MetaListProps {
+	items?: MetaItem[];
+	className?: string;
+}
+
 /** Key/value details, e.g. year, role and stack of a project. */
-export default function MetaList({ items = [], className }) {
+export default function MetaList({ items = [], className }: MetaListProps) {
 	const visible = items.filter(
 		(item) => item.value && (!Array.isArray(item.value) || item.value.length),
 	);

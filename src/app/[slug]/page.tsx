@@ -1,6 +1,8 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getPageStories, getStory } from '@/lib/content';
 import { pageStoryMetadata } from '@/lib/metadata';
+import type { PageContent, Story } from '@/types/storyblok';
 import StoryRenderer from '@/components/bloks/StoryRenderer';
 
 /**
@@ -13,19 +15,23 @@ export async function generateStaticParams() {
 	return (await getPageStories()).map((story) => ({ slug: story.slug }));
 }
 
-async function load(slug) {
+async function load(slug: string): Promise<Story<PageContent> | null> {
 	if (slug === 'home') return null;
 	const story = await getStory(slug);
-	return story?.content?.component === 'page' ? story : null;
+	return story?.content?.component === 'page'
+		? (story as Story<PageContent>)
+		: null;
 }
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata({
+	params,
+}: PageProps<'/[slug]'>): Promise<Metadata> {
 	const { slug } = await params;
 	const story = await load(slug);
 	return story ? pageStoryMetadata(story, `/${slug}`) : {};
 }
 
-export default async function Page({ params }) {
+export default async function Page({ params }: PageProps<'/[slug]'>) {
 	const story = await load((await params).slug);
 	if (!story) notFound();
 	return <StoryRenderer story={story} />;
