@@ -1,51 +1,92 @@
 /**
  * The Storyblok content model for this site, written as code.
  * `npm run storyblok:setup` creates or updates these components in your space.
- * Every component here has a React counterpart in src/components/bloks/registry.js.
+ * Every component here has a React counterpart in src/components/bloks/registry.ts.
  */
+
+// Types --------------------------------------------------------------------
+
+/** A field as the Management API expects it: a type, a label and type-specific options. */
+export interface FieldDefinition {
+	type: string;
+	display_name: string;
+	pos?: number;
+	[option: string]: unknown;
+}
+
+type FieldOptions = Record<string, unknown>;
+
+export interface ComponentDefinition {
+	name: string;
+	display_name: string;
+	is_root: boolean;
+	is_nestable: boolean;
+	group: keyof typeof GROUPS;
+	icon?: string;
+	preview_field?: string;
+	schema: Record<string, FieldDefinition>;
+}
 
 // Field helpers ------------------------------------------------------------
 
-const field = (type, display_name, extra = {}) => ({
+const field = (
+	type: string,
+	display_name: string,
+	extra: FieldOptions = {},
+): FieldDefinition => ({
 	type,
 	display_name,
 	...extra,
 });
-const text = (name, extra) => field('text', name, extra);
-const textarea = (name, extra) => field('textarea', name, extra);
-const richtext = (name, extra) => field('richtext', name, extra);
-const number = (name, extra) => field('number', name, extra);
-const bool = (name, extra) => field('boolean', name, extra);
-const date = (name, extra) =>
+const text = (name: string, extra?: FieldOptions) => field('text', name, extra);
+const textarea = (name: string, extra?: FieldOptions) =>
+	field('textarea', name, extra);
+const richtext = (name: string, extra?: FieldOptions) =>
+	field('richtext', name, extra);
+const number = (name: string, extra?: FieldOptions) =>
+	field('number', name, extra);
+const bool = (name: string, extra?: FieldOptions) =>
+	field('boolean', name, extra);
+const date = (name: string, extra?: FieldOptions) =>
 	field('datetime', name, { disable_time: true, ...extra });
-const image = (name, extra) =>
+const image = (name: string, extra?: FieldOptions) =>
 	field('asset', name, { filetypes: ['images'], ...extra });
-const images = (name, extra) =>
+const images = (name: string, extra?: FieldOptions) =>
 	field('multiasset', name, { filetypes: ['images'], ...extra });
-const link = (name, extra) =>
+const link = (name: string, extra?: FieldOptions) =>
 	field('multilink', name, {
 		email_link_type: false,
 		show_anchor: false,
 		...extra,
 	});
-const choice = (name, options, extra) =>
+const choice = (
+	name: string,
+	options: Array<[value: string, label: string]>,
+	extra?: FieldOptions,
+) =>
 	field('option', name, {
 		source: 'self',
 		exclude_empty_option: true,
 		options: options.map(([value, label]) => ({ value, name: label })),
 		...extra,
 	});
-const bloks = (name, whitelist, extra) =>
+const bloks = (name: string, whitelist: string[], extra?: FieldOptions) =>
 	field('bloks', name, {
 		restrict_type: '',
 		restrict_components: true,
 		component_whitelist: whitelist,
 		...extra,
 	});
-const tab = (name, keys) => ({ type: 'tab', display_name: name, keys });
+const tab = (name: string, keys: string[]): FieldDefinition => ({
+	type: 'tab',
+	display_name: name,
+	keys,
+});
 
 /** Number the fields so the editor shows them in the order written here. */
-const schema = (fields) =>
+const schema = (
+	fields: Record<string, FieldDefinition>,
+): Record<string, FieldDefinition> =>
 	Object.fromEntries(
 		Object.entries(fields).map(([key, value], pos) => [key, { ...value, pos }]),
 	);
@@ -62,7 +103,7 @@ export const GROUPS = {
 };
 
 /** Sections you can add to a page, in the order they appear in the picker. */
-export const SECTIONS = [
+export const SECTIONS: string[] = [
 	'hero',
 	'page_hero',
 	'text_image',
@@ -76,7 +117,7 @@ export const SECTIONS = [
 
 // Components ---------------------------------------------------------------
 
-export const components = [
+export const components: ComponentDefinition[] = [
 	// Content types ---------------------------------------------------------
 	{
 		name: 'page',

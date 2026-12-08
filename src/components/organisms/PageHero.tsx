@@ -1,11 +1,24 @@
+import type { EditableAttrs } from '@/types/content';
 import { cn } from '@/lib/utils';
 import { Container, Text, withAccents } from '@/components/atoms';
 import Reveal from '@/components/animations/Reveal';
 import SplitReveal from '@/components/animations/SplitReveal';
 import BotanicalLine from '@/components/animations/BotanicalLine';
 
+export interface PageHeroProps {
+	title?: string;
+	intro?: string;
+	attrs?: EditableAttrs;
+	className?: string;
+}
+
 /** Title and a short intro at the top of inner pages, with a small branch growing next to it. */
-export default function PageHero({ title, intro, attrs, className }) {
+export default function PageHero({
+	title,
+	intro,
+	attrs,
+	className,
+}: PageHeroProps) {
 	return (
 		<section
 			className={cn('pt-6 pb-12 sm:pt-14 sm:pb-16', className)}

@@ -1,6 +1,19 @@
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { Picture } from '@/components/atoms';
+import type { ImageData } from '@/types/content';
+
+export interface ProjectCardProps {
+	href: string;
+	title: string;
+	summary?: string;
+	cover?: ImageData | null;
+	year?: string;
+	tags?: string[];
+	/** Load the cover image right away (for cards above the fold). */
+	priority?: boolean;
+	className?: string;
+}
 
 /** A project preview: image with a slow zoom on hover, title with year, summary and tags. */
 export default function ProjectCard({
@@ -12,7 +25,7 @@ export default function ProjectCard({
 	tags = [],
 	priority = false,
 	className,
-}) {
+}: ProjectCardProps) {
 	return (
 		<article className={cn('group', className)}>
 			<Link href={href} className="block">

@@ -1,4 +1,16 @@
+import type { Metadata } from 'next';
+import type { ImageData } from '@/types/content';
+import type { PageContent, Story } from '@/types/storyblok';
 import { site } from './site';
+
+interface PageMetadataOptions {
+	title?: string;
+	description?: string;
+	path?: string;
+	image?: ImageData | string | null;
+	type?: 'website' | 'article';
+	publishedTime?: string;
+}
 
 /** Build Next.js metadata for a page, with sensible defaults. */
 export function pageMetadata({
@@ -8,7 +20,7 @@ export function pageMetadata({
 	image,
 	type = 'website',
 	publishedTime,
-} = {}) {
+}: PageMetadataOptions = {}): Metadata {
 	const finalDescription = description || site.description;
 	const imageUrl = typeof image === 'string' ? image : image?.src;
 	// Open Graph images must be raster files; skip SVGs.
@@ -35,8 +47,11 @@ export function pageMetadata({
  * Metadata for a `page` story: the SEO fields from Storyblok, otherwise the
  * title of the page intro. The homepage keeps the default site title.
  */
-export function pageStoryMetadata(story, path) {
-	const c = story?.content ?? {};
+export function pageStoryMetadata(
+	story: Story<PageContent> | null | undefined,
+	path: string,
+): Metadata {
+	const c: Partial<PageContent> = story?.content ?? {};
 	const intro = c.body?.find((blok) => blok.component === 'page_hero');
 	const fallbackTitle = path === '/' ? undefined : intro?.title || story?.name;
 	return pageMetadata({

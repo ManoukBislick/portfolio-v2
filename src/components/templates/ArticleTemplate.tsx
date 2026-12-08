@@ -1,11 +1,19 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
+import type { Article, EditableAttrs } from '@/types/content';
 import { site } from '@/lib/site';
 import { Container, Picture, Text, withAccents } from '@/components/atoms';
 import Reveal from '@/components/animations/Reveal';
 import SplitReveal from '@/components/animations/SplitReveal';
 import ImageReveal from '@/components/animations/ImageReveal';
 
-function Pager({ label, article, align = 'left' }) {
+interface PagerProps {
+	label: string;
+	article?: Article | null;
+	align?: 'left' | 'right';
+}
+
+function Pager({ label, article, align = 'left' }: PagerProps) {
 	if (!article) return <span />;
 	return (
 		<Link
@@ -20,6 +28,17 @@ function Pager({ label, article, align = 'left' }) {
 	);
 }
 
+export interface ArticleTemplateProps {
+	article: Article;
+	/** The text, already rendered. */
+	body?: ReactNode;
+	/** The older article. */
+	previous?: Article | null;
+	/** The newer article. */
+	next?: Article | null;
+	attrs?: EditableAttrs;
+}
+
 /**
  * Layout for a single blog article.
  * `body` is the text, already rendered (see bloks/ArticleBlok).
@@ -30,7 +49,7 @@ export default function ArticleTemplate({
 	previous,
 	next,
 	attrs,
-}) {
+}: ArticleTemplateProps) {
 	const {
 		title,
 		excerpt,

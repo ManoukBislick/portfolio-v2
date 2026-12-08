@@ -1,8 +1,14 @@
+import type { MouseEventHandler } from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { site } from '@/lib/site';
 
-export default function Logo({ className, onClick }) {
+export interface LogoProps {
+	className?: string;
+	onClick?: MouseEventHandler<HTMLAnchorElement>;
+}
+
+export default function Logo({ className, onClick }: LogoProps) {
 	return (
 		<Link
 			href="/"

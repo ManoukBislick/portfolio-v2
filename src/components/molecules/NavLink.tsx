@@ -1,15 +1,28 @@
 'use client';
 
+import type { MouseEventHandler, ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
-export function isActivePath(pathname, href) {
+export function isActivePath(pathname: string, href: string): boolean {
 	if (href === '/') return pathname === '/';
 	return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export default function NavLink({ href, children, className, onClick }) {
+export interface NavLinkProps {
+	href: string;
+	children?: ReactNode;
+	className?: string;
+	onClick?: MouseEventHandler<HTMLAnchorElement>;
+}
+
+export default function NavLink({
+	href,
+	children,
+	className,
+	onClick,
+}: NavLinkProps) {
 	const pathname = usePathname() || '/';
 	const active = isActivePath(pathname, href);
 

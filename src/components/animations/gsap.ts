@@ -27,14 +27,14 @@ export const MOTION_OK = '(prefers-reduced-motion: no-preference)';
 export const EASE = 'expo.out';
 
 /** Tell the page GSAP booted, so the no-flash guard can stay in place. */
-export function markGsapReady() {
+export function markGsapReady(): void {
 	if (typeof document !== 'undefined') {
 		document.documentElement.classList.add('gsap-ready');
 	}
 }
 
 /** Make an element visible again (used when motion is reduced). */
-export function show(targets) {
+export function show(targets: gsap.TweenTarget): void {
 	gsap.set(targets, { autoAlpha: 1, clearProps: 'transform' });
 }
 

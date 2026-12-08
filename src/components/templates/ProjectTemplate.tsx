@@ -1,4 +1,6 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
+import type { EditableAttrs, Project } from '@/types/content';
 import {
 	Button,
 	Container,
@@ -12,11 +14,24 @@ import Reveal from '@/components/animations/Reveal';
 import SplitReveal from '@/components/animations/SplitReveal';
 import ImageReveal from '@/components/animations/ImageReveal';
 
+export interface ProjectTemplateProps {
+	project: Project;
+	/** The case study, already rendered. */
+	body?: ReactNode;
+	next?: Project | null;
+	attrs?: EditableAttrs;
+}
+
 /**
  * Layout for a single project page.
  * `body` is the case study, already rendered (see bloks/ProjectBlok).
  */
-export default function ProjectTemplate({ project, body, next, attrs }) {
+export default function ProjectTemplate({
+	project,
+	body,
+	next,
+	attrs,
+}: ProjectTemplateProps) {
 	const {
 		title,
 		summary,

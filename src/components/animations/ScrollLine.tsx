@@ -4,9 +4,13 @@ import { useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { gsap, useGSAP, MOTION_OK } from './gsap';
 
+export interface ScrollLineProps {
+	className?: string;
+}
+
 /** A vertical line that fills up while you scroll past its parent. */
-export default function ScrollLine({ className }) {
-	const ref = useRef(null);
+export default function ScrollLine({ className }: ScrollLineProps) {
+	const ref = useRef<HTMLSpanElement>(null);
 
 	useGSAP(
 		() => {
@@ -22,7 +26,8 @@ export default function ScrollLine({ className }) {
 						ease: 'none',
 						transformOrigin: 'top center',
 						scrollTrigger: {
-							trigger: line.parentElement.parentElement,
+							// The line always sits in the track span, inside the list's wrapper.
+							trigger: line.parentElement!.parentElement,
 							start: 'top 75%',
 							end: 'bottom 55%',
 							scrub: 0.6,

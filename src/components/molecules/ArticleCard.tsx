@@ -1,6 +1,17 @@
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
+export interface ArticleCardProps {
+	href: string;
+	title: string;
+	excerpt?: string;
+	date?: string;
+	dateISO?: string;
+	readingTime?: number;
+	draft?: boolean;
+	className?: string;
+}
+
 /** One row in a list of articles: date on the left, title and excerpt on the right. */
 export default function ArticleCard({
 	href,
@@ -11,7 +22,7 @@ export default function ArticleCard({
 	readingTime,
 	draft = false,
 	className,
-}) {
+}: ArticleCardProps) {
 	return (
 		<article
 			className={cn(

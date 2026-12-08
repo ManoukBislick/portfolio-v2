@@ -1,4 +1,14 @@
 import { cn } from '@/lib/utils';
+import type { EditableAttrs } from '@/types/content';
+
+export interface TimelineItemProps {
+	period?: string;
+	title?: string;
+	place?: string;
+	description?: string;
+	attrs?: EditableAttrs;
+	className?: string;
+}
 
 /** One entry in a list of jobs or studies, with a dot on the timeline. */
 export default function TimelineItem({
@@ -8,7 +18,7 @@ export default function TimelineItem({
 	description,
 	attrs,
 	className,
-}) {
+}: TimelineItemProps) {
 	return (
 		<li
 			className={cn(

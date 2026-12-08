@@ -1,15 +1,21 @@
 import { storyblokEditable } from '@storyblok/react/rsc';
 import { getFeaturedProjects } from '@/lib/content';
+import type {
+	BlokProps,
+	FeaturedProjectsBlok as FeaturedProjectsBlokData,
+} from '@/types/storyblok';
 import { FeaturedProjects } from '@/components/organisms';
 
 /** Loads its own projects: the ones picked in Storyblok, or the featured ones. */
-export default async function FeaturedProjectsBlok({ blok }) {
+export default async function FeaturedProjectsBlok({
+	blok,
+}: BlokProps<FeaturedProjectsBlokData>) {
 	const uuids = (Array.isArray(blok.projects) ? blok.projects : [])
 		.map((item) => (typeof item === 'string' ? item : item?.uuid))
-		.filter(Boolean);
+		.filter((uuid): uuid is string => Boolean(uuid));
 	const projects = await getFeaturedProjects({
 		uuids,
-		limit: Number.parseInt(blok.count, 10) || 2,
+		limit: Number.parseInt(String(blok.count), 10) || 2,
 	});
 
 	return (

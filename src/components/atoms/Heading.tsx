@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import type { ComponentPropsWithoutRef, ElementType, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 const sizes = {
@@ -14,7 +15,10 @@ const sizes = {
  * Turns `*word*` into an italic serif accent, so editors can add
  * emphasis in plain text: "I build *calm* websites".
  */
-export function withAccents(text, accentClassName = 'text-sage-600') {
+export function withAccents(
+	text: ReactNode,
+	accentClassName = 'text-sage-600',
+): ReactNode {
 	if (typeof text !== 'string') return text;
 	const parts = text.split(/\*(.+?)\*/g);
 	const TRAILING = /^[,.;:!?’'”)]+/;
@@ -37,6 +41,15 @@ export function withAccents(text, accentClassName = 'text-sage-600') {
 	});
 }
 
+export type HeadingSize = keyof typeof sizes;
+
+export interface HeadingProps extends ComponentPropsWithoutRef<'h2'> {
+	as?: ElementType;
+	size?: HeadingSize;
+	/** Class for the `*accent*` words, see withAccents. */
+	accentClassName?: string;
+}
+
 export default function Heading({
 	as: Tag = 'h2',
 	size = 'xl',
@@ -44,7 +57,7 @@ export default function Heading({
 	children,
 	accentClassName,
 	...rest
-}) {
+}: HeadingProps) {
 	return (
 		<Tag className={cn(sizes[size], className)} {...rest}>
 			{withAccents(children, accentClassName)}

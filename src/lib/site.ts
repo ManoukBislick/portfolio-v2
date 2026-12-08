@@ -1,7 +1,27 @@
+import type { SocialIconName } from '@/components/atoms/SocialIcon';
+
+export interface NavItem {
+	label: string;
+	href: string;
+}
+
+export interface Social {
+	label: string;
+	href: string;
+	icon: SocialIconName;
+}
+
 /**
  * Global site settings. All page content (texts, projects, blog posts) is in Storyblok.
  */
-export const site = {
+export const site: {
+	name: string;
+	role: string;
+	description: string;
+	url: string;
+	nav: NavItem[];
+	socials: Social[];
+} = {
 	name: 'Manouk Bislick',
 	role: 'Frontend developer',
 	description:
@@ -18,7 +38,7 @@ export const site = {
 		{ label: 'Blog', href: '/blog' },
 	],
 	// Shown in the footer. Replace the LinkedIn URL with your own profile, or remove it.
-	// `icon` matches a key in the SocialIcon atom (src/components/atoms/SocialIcon.jsx).
+	// `icon` matches a key in the SocialIcon atom (src/components/atoms/SocialIcon.tsx).
 	socials: [
 		{
 			label: 'GitHub',

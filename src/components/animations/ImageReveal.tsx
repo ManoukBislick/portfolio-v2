@@ -1,8 +1,21 @@
 'use client';
 
 import { useRef } from 'react';
+import type { ComponentPropsWithoutRef } from 'react';
 import { cn } from '@/lib/utils';
 import { gsap, useGSAP, MOTION_OK, markGsapReady } from './gsap';
+
+export interface ImageRevealProps extends Omit<
+	ComponentPropsWithoutRef<'div'>,
+	'onLoad'
+> {
+	delay?: number;
+	duration?: number;
+	/** Play right away instead of when it scrolls into view. */
+	onLoad?: boolean;
+	/** ScrollTrigger start position. */
+	start?: string;
+}
 
 /**
  * Unveils an image from the bottom up while it settles from a slight zoom —
@@ -16,8 +29,8 @@ export default function ImageReveal({
 	onLoad = false,
 	start = 'top 85%',
 	...rest
-}) {
-	const ref = useRef(null);
+}: ImageRevealProps) {
+	const ref = useRef<HTMLDivElement>(null);
 
 	useGSAP(
 		() => {

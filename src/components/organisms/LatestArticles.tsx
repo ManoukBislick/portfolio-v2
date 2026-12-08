@@ -1,7 +1,16 @@
+import type { Article, EditableAttrs } from '@/types/content';
 import { cn } from '@/lib/utils';
 import { Button, Container } from '@/components/atoms';
 import { SectionHeader } from '@/components/molecules';
 import ArticleList from './ArticleList';
+
+export interface LatestArticlesProps {
+	title?: string;
+	linkLabel?: string;
+	articles?: Article[];
+	attrs?: EditableAttrs;
+	className?: string;
+}
 
 /** The most recent blog posts, for the homepage. */
 export default function LatestArticles({
@@ -10,7 +19,7 @@ export default function LatestArticles({
 	articles = [],
 	attrs,
 	className,
-}) {
+}: LatestArticlesProps) {
 	if (!articles.length) return null;
 
 	return (

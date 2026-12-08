@@ -1,7 +1,14 @@
 'use client';
 
 import { useRef } from 'react';
+import type { ComponentPropsWithoutRef, ElementType } from 'react';
 import { gsap, useGSAP, MOTION_OK } from './gsap';
+
+export interface ParallaxProps extends ComponentPropsWithoutRef<'div'> {
+	as?: ElementType;
+	/** How far it drifts over the whole scroll, in % of its height. */
+	speed?: number;
+}
 
 /** Drifts its content slowly against the scroll direction. */
 export default function Parallax({
@@ -10,8 +17,8 @@ export default function Parallax({
 	className,
 	speed = 12,
 	...rest
-}) {
-	const ref = useRef(null);
+}: ParallaxProps) {
+	const ref = useRef<HTMLElement>(null);
 
 	useGSAP(
 		() => {

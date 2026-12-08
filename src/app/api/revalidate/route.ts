@@ -7,13 +7,16 @@ import { env } from '@/lib/env';
  *   https://<your-domain>/api/revalidate?secret=<STORYBLOK_WEBHOOK_SECRET>
  * Without the webhook, changes show up within an hour.
  */
-export async function POST(request) {
+export async function POST(request: Request) {
 	const secret = env('STORYBLOK_WEBHOOK_SECRET');
 	if (!secret || new URL(request.url).searchParams.get('secret') !== secret) {
 		return Response.json({ revalidated: false }, { status: 401 });
 	}
 
-	const payload = await request.json().catch(() => ({}));
+	// The webhook body from Storyblok; only `full_slug` is read.
+	const payload: { full_slug?: string } | null = await request
+		.json()
+		.catch(() => ({}));
 	revalidatePath('/', 'layout');
 
 	return Response.json({

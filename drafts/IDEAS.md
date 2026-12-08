@@ -37,7 +37,7 @@ who cares about CSS, accessibility and websites that are easy to maintain.
 
 ### Storyblok
 
-- Content models as code: this site's components live in `scripts/storyblok/schema.mjs`
+- Content models as code: this site's components live in `scripts/storyblok/schema.ts`
   and one command pushes them. Compare with `@storyblok/schema`. (1.0, July 2026)
 - Storyblok Environments: testing schema changes and automations without touching
   production. (Aug 2026)

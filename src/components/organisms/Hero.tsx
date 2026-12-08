@@ -1,3 +1,4 @@
+import type { Action, EditableAttrs, ImageData } from '@/types/content';
 import { cn } from '@/lib/utils';
 import { Button, Container, Picture, withAccents } from '@/components/atoms';
 import Reveal from '@/components/animations/Reveal';
@@ -5,13 +6,13 @@ import SplitReveal from '@/components/animations/SplitReveal';
 import ImageReveal from '@/components/animations/ImageReveal';
 import Parallax from '@/components/animations/Parallax';
 
-const PLACEHOLDER = {
+const PLACEHOLDER: ImageData = {
 	src: '/images/placeholders/portrait-1.svg',
 	alt: 'Portrait placeholder',
 };
 
 /** The first photo as a large arch, with a thin outline of the same arch set slightly behind it. */
-function HeroPhoto({ image }) {
+function HeroPhoto({ image }: { image: ImageData }) {
 	return (
 		<div className="relative mx-auto aspect-[42/58] w-full max-w-[22rem] sm:max-w-[26rem]">
 			<span
@@ -42,6 +43,17 @@ function HeroPhoto({ image }) {
 	);
 }
 
+export interface HeroProps {
+	eyebrow?: string;
+	headline?: string;
+	intro?: string;
+	/** Empty image fields can come through as null; they are skipped. */
+	images?: Array<ImageData | null>;
+	actions?: Action[];
+	attrs?: EditableAttrs;
+	className?: string;
+}
+
 /**
  * Homepage intro on a dark green background: a small line, the name very large, an intro
  * and buttons on the left, a large photo on the right. `data-hero` turns the header dark too
@@ -55,7 +67,7 @@ export default function Hero({
 	actions = [],
 	attrs,
 	className,
-}) {
+}: HeroProps) {
 	const links = actions.filter((action) => action?.href && action?.label);
 	const photo = images.find((image) => image?.src) ?? PLACEHOLDER;
 

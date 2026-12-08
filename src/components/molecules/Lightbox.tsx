@@ -1,15 +1,17 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import type { KeyboardEvent, MouseEvent, PointerEvent } from 'react';
 import { cn, imageSize } from '@/lib/utils';
 import { Picture } from '@/components/atoms';
+import type { ImageData } from '@/types/content';
 
 const SWIPE = 50;
 
 const iconButton =
 	'flex size-11 items-center justify-center rounded-full bg-cream-50/10 text-cream-50 transition-colors duration-300 hover:bg-cream-50/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream-50';
 
-function Chevron({ direction }) {
+function Chevron({ direction }: { direction: 'left' | 'right' }) {
 	return (
 		<svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
 			<path
@@ -24,6 +26,15 @@ function Chevron({ direction }) {
 	);
 }
 
+export interface LightboxProps {
+	images?: ImageData[];
+	index?: number;
+	open?: boolean;
+	/** Called with the index of the image to show next. */
+	onChange: (index: number) => void;
+	onClose: () => void;
+}
+
 /**
  * Shows one image of a list full screen, with arrows (and arrow keys or a swipe)
  * to browse the rest. Escape, the close button or a click next to the image closes it.
@@ -35,9 +46,9 @@ export default function Lightbox({
 	open = false,
 	onChange,
 	onClose,
-}) {
-	const dialogRef = useRef(null);
-	const swipeStart = useRef(null);
+}: LightboxProps) {
+	const dialogRef = useRef<HTMLDialogElement>(null);
+	const swipeStart = useRef<number | null>(null);
 	const image = images[index] ?? null;
 	const many = images.length > 1;
 
@@ -59,24 +70,24 @@ export default function Lightbox({
 		};
 	}, [open]);
 
-	const go = (step) =>
+	const go = (step: number) =>
 		onChange((index + step + images.length) % images.length);
 
-	const onKeyDown = (event) => {
+	const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
 		if (!many) return;
 		if (event.key === 'ArrowLeft') go(-1);
 		if (event.key === 'ArrowRight') go(1);
 	};
 
 	// A click on the dark area around the image closes the lightbox.
-	const onBackdrop = (event) => {
+	const onBackdrop = (event: MouseEvent<HTMLElement>) => {
 		if (event.target === event.currentTarget) onClose();
 	};
 
-	const onPointerDown = (event) => {
+	const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
 		swipeStart.current = event.clientX;
 	};
-	const onPointerUp = (event) => {
+	const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
 		if (swipeStart.current === null || !many) return;
 		const distance = event.clientX - swipeStart.current;
 		swipeStart.current = null;

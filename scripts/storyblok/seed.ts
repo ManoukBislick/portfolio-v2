@@ -5,28 +5,51 @@
  * when you run the setup with --force.
  */
 
+/** Markers that setup.ts replaces with real Storyblok values. */
+export interface AssetMarker {
+	$asset: string;
+	alt?: string;
+	title?: string;
+}
+export interface StoryLinkMarker {
+	$story: string;
+}
+export interface MarkdownMarker {
+	$markdown: string;
+}
+
+/** A project or article: its slug, its content, and whether to publish it right away. */
+export interface SeedEntry {
+	slug: string;
+	publish?: boolean;
+	content: { component: string; title: string; [field: string]: unknown };
+}
+
 /** A placeholder image from /public, uploaded to the asset library during setup. */
-const image = (file, alt = '', title = '') => ({
+const image = (file: string, alt = '', title = ''): AssetMarker => ({
 	$asset: `public/images/placeholders/${file}`,
 	alt,
 	title,
 });
 
 /** A link to another story, resolved to that story during setup. */
-const storyLink = (fullSlug) => ({ $story: fullSlug });
+const storyLink = (fullSlug: string): StoryLinkMarker => ({ $story: fullSlug });
 
 /**
  * Markdown that becomes a rich text field. The common indentation is removed,
  * so the text can be indented along with the code around it.
  */
-const richText = (strings, ...values) => {
+const richText = (
+	strings: TemplateStringsArray,
+	...values: unknown[]
+): MarkdownMarker => {
 	const lines = String.raw({ raw: strings }, ...values)
 		.replace(/^\n/, '')
 		.split('\n');
 	const indent = Math.min(
 		...lines
 			.filter((line) => line.trim())
-			.map((line) => line.match(/^\t*/)[0].length),
+			.map((line) => line.match(/^\t*/)?.[0].length ?? 0),
 	);
 	return {
 		$markdown: lines
@@ -196,7 +219,7 @@ export const blogPage = {
 
 // Projects ----------------------------------------------------------------
 
-export const projects = [
+export const projects: SeedEntry[] = [
 	{
 		slug: 'portfolio-v2',
 		content: {
@@ -321,7 +344,7 @@ export const projects = [
 
 // Blog --------------------------------------------------------------------
 
-export const articles = [
+export const articles: SeedEntry[] = [
 	{
 		slug: 'building-a-calm-portfolio',
 		publish: true,

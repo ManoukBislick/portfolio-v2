@@ -1,10 +1,16 @@
 import { storyblokEditable } from '@storyblok/react/rsc';
 import { getArticles } from '@/lib/content';
+import type {
+	ArticleListBlok as ArticleListBlokData,
+	BlokProps,
+} from '@/types/storyblok';
 import { Container } from '@/components/atoms';
 import { ArticleList } from '@/components/organisms';
 
 /** Every blog post, newest first. */
-export default async function ArticleListBlok({ blok }) {
+export default async function ArticleListBlok({
+	blok,
+}: BlokProps<ArticleListBlokData>) {
 	const articles = await getArticles();
 
 	return (

@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import type { ComponentPropsWithoutRef, ElementType } from 'react';
 import {
 	gsap,
 	SplitText,
@@ -9,6 +10,21 @@ import {
 	EASE,
 	markGsapReady,
 } from './gsap';
+
+export interface SplitRevealProps extends Omit<
+	ComponentPropsWithoutRef<'h2'>,
+	'onLoad'
+> {
+	as?: ElementType;
+	delay?: number;
+	/** Seconds between the lines. */
+	stagger?: number;
+	duration?: number;
+	/** ScrollTrigger start position. */
+	start?: string;
+	/** Play right away instead of when it scrolls into view. */
+	onLoad?: boolean;
+}
 
 /**
  * Reveals text line by line, each line rising out of its own mask.
@@ -24,8 +40,8 @@ export default function SplitReveal({
 	start = 'top 88%',
 	onLoad = false,
 	...rest
-}) {
-	const ref = useRef(null);
+}: SplitRevealProps) {
+	const ref = useRef<HTMLElement>(null);
 
 	useGSAP(
 		() => {

@@ -1,13 +1,30 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import Image from 'next/image';
+import type { ImageLoaderProps } from 'next/image';
 import { cn, imageSize, isExternal } from '@/lib/utils';
+import type { ImageData } from '@/types/content';
 
 const STORYBLOK = /^https:\/\/a(-[a-z]+)?\.storyblok\.com\//;
 
 /** Storyblok resizes its own images, so Vercel doesn't have to. */
-function storyblokLoader({ src, width, quality }) {
+function storyblokLoader({ src, width, quality }: ImageLoaderProps) {
 	return `${src}/m/${width}x0/filters:quality(${quality || 75})`;
+}
+
+export interface PictureProps {
+	/** An image object, or just its URL. */
+	image?: ImageData | string | null;
+	src?: string;
+	alt?: string;
+	fill?: boolean;
+	sizes?: string;
+	priority?: boolean;
+	width?: number;
+	height?: number;
+	className?: string;
+	style?: CSSProperties;
 }
 
 /**
@@ -26,7 +43,7 @@ export default function Picture({
 	height,
 	className,
 	style,
-}) {
+}: PictureProps) {
 	const source = src ?? (typeof image === 'string' ? image : image?.src);
 	if (!source) return null;
 

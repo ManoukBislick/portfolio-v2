@@ -1,9 +1,22 @@
+import type { ReactNode } from 'react';
+import type { EditableAttrs, ImageData } from '@/types/content';
 import { cn } from '@/lib/utils';
 import { Container, Picture, withAccents } from '@/components/atoms';
 import Reveal from '@/components/animations/Reveal';
 import ImageReveal from '@/components/animations/ImageReveal';
 import Parallax from '@/components/animations/Parallax';
 import SplitReveal from '@/components/animations/SplitReveal';
+
+export interface TextImageProps {
+	title?: string;
+	/** The text, already rendered. */
+	body?: ReactNode;
+	image?: ImageData | null;
+	caption?: string;
+	reverse?: boolean;
+	attrs?: EditableAttrs;
+	className?: string;
+}
 
 /** A photo that stays in view on one side, a heading and some text on the other. */
 export default function TextImage({
@@ -14,7 +27,7 @@ export default function TextImage({
 	reverse = false,
 	attrs,
 	className,
-}) {
+}: TextImageProps) {
 	return (
 		<section className={cn('py-12 sm:py-16', className)} {...attrs}>
 			<Container className="grid items-start gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">

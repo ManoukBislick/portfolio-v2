@@ -1,7 +1,18 @@
+import type { ElementType, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Text, withAccents } from '@/components/atoms';
 import Reveal from '@/components/animations/Reveal';
 import SplitReveal from '@/components/animations/SplitReveal';
+
+export interface SectionHeaderProps {
+	/** Plain text; `*word*` becomes an accent (see withAccents). */
+	title?: string;
+	intro?: ReactNode;
+	/** Shown on the right, e.g. a "View all" Button. */
+	action?: ReactNode;
+	as?: ElementType;
+	className?: string;
+}
 
 /** Section title that rises in line by line, with an optional intro and a link on the right. */
 export default function SectionHeader({
@@ -10,7 +21,7 @@ export default function SectionHeader({
 	action,
 	as = 'h2',
 	className,
-}) {
+}: SectionHeaderProps) {
 	return (
 		<div
 			className={cn(
