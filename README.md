@@ -31,7 +31,7 @@ Open your space in Storyblok. The setup creates:
 | Blog (start page)     | Page         | Intro of /blog and the list of articles     |
 | Blog / …              | Article      | One story per article, at /blog/<slug>      |
 
-A new page at the top level (for example `uses`) works straight away at `/uses`. Add it to `nav` in `src/lib/site.js` if it should be in the menu.
+A new page at the top level (for example `uses`) works straight away at `/uses`. Add it to `nav` in `src/lib/site.ts` if it should be in the menu.
 
 In a title you can write `I build *calm* websites`: the words between asterisks become an italic accent.
 
@@ -44,7 +44,7 @@ Pages are cached for an hour. To see published changes straight away, add a webh
 
 ## The content model
 
-The Storyblok components are defined in code, in `scripts/storyblok/schema.mjs`. To add or change a field, edit that file, run `npm run storyblok:setup -- --components` and update the matching component in `src/components/bloks`.
+The Storyblok components are defined in code, in `scripts/storyblok/schema.ts`. To add or change a field, edit that file, run `npm run storyblok:setup -- --components` and update the matching component in `src/components/bloks`.
 
 | Script                                    | What it does                                                    |
 | ----------------------------------------- | --------------------------------------------------------------- |
@@ -53,7 +53,7 @@ The Storyblok components are defined in code, in `scripts/storyblok/schema.mjs`.
 | `npm run storyblok:setup -- --dry-run`    | Shows what would change                                         |
 | `npm run storyblok:setup -- --force`      | Also overwrites stories that already exist                      |
 
-The starting content is in `scripts/storyblok/seed.mjs`. After the first run, Storyblok is the place to edit.
+The starting content is in `scripts/storyblok/seed.ts`. After the first run, Storyblok is the place to edit.
 
 ## Blog: one article a month
 
