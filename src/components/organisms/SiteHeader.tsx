@@ -12,6 +12,8 @@ import { gsap, useGSAP, MOTION_OK } from '@/components/animations/gsap';
 
 export default function SiteHeader() {
 	const [open, setOpen] = useState(false);
+	const [scrolled, setScrolled] = useState(false);
+	const [hidden, setHidden] = useState(false);
 	const menuRef = useRef<HTMLDivElement>(null);
 	const menuTl = useRef<gsap.core.Timeline | null>(null);
 	const pathname = usePathname() || '/';
@@ -60,12 +62,43 @@ export default function SiteHeader() {
 		return () => window.removeEventListener('keydown', onKey);
 	}, [open]);
 
+	// Slides away while you scroll down and comes back as soon as you scroll up.
+	// Small movements (under 6px) are ignored so it doesn't flicker.
+	useEffect(() => {
+		let lastY = window.scrollY;
+
+		const onScroll = () => {
+			const y = Math.max(window.scrollY, 0);
+			const delta = y - lastY;
+			setScrolled(y > 0);
+			if (y < 120) {
+				setHidden(false);
+				lastY = y;
+			} else if (Math.abs(delta) > 6) {
+				setHidden(delta > 0);
+				lastY = y;
+			}
+		};
+
+		onScroll();
+		window.addEventListener('scroll', onScroll, { passive: true });
+		return () => window.removeEventListener('scroll', onScroll);
+	}, []);
+
 	const close = () => setOpen(false);
 
 	return (
 		<>
-			{/* Dark green on every page. Rounded at the bottom, except above the homepage hero, which carries on in the same colour (see globals.css). */}
-			<header className="site-header relative z-50 rounded-b-[2.5rem] bg-sage-950 sm:rounded-b-[3.5rem]">
+			{/*
+			 * Dark green on every page and sticks to the top: it hides while you scroll down and
+			 * returns when you scroll up. Rounded at the bottom, except at the top of the homepage,
+			 * where it carries on into the hero (see globals.css).
+			 */}
+			<header
+				className="site-header sticky top-0 z-50 rounded-b-[2.5rem] bg-sage-950 sm:rounded-b-[3.5rem]"
+				data-scrolled={scrolled && !open ? '' : undefined}
+				data-hidden={hidden && !open ? '' : undefined}
+			>
 				<a
 					href="#main"
 					className="sr-only rounded bg-sage-900 px-4 py-2 text-cream-50 focus:not-sr-only focus:absolute focus:top-4 focus:left-4"
