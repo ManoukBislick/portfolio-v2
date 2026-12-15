@@ -201,10 +201,33 @@
 }
 
 /* ---------------------------------------------------------------
- * Header above the homepage hero
- * The header is dark green with rounded bottom corners on every page.
- * Above the dark hero the two read as one block, so the corners go.
+ * Header
+ * Dark green with rounded bottom corners, stuck to the top. It slides up
+ * out of view while you scroll down (data-hidden, set in SiteHeader) and
+ * comes back when you scroll up; never while something in it has focus.
+ * At the top of the homepage it reads as one block with the dark hero,
+ * so the corners go until you scroll.
  * ------------------------------------------------------------- */
-body:has([data-hero]) .site-header {
+.site-header {
+	transition:
+		transform 0.6s var(--ease-calm),
+		border-radius 0.6s var(--ease-calm),
+		box-shadow 0.6s var(--ease-calm);
+
+	&[data-scrolled] {
+		box-shadow: 0 18px 40px -28px rgb(22 32 25 / 0.6);
+	}
+
+	&[data-hidden]:not(:focus-within) {
+		transform: translateY(-100%);
+		box-shadow: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		transition: none;
+	}
+}
+
+body:has([data-hero]) .site-header:not([data-scrolled]) {
 	border-radius: 0;
 }
