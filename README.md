@@ -70,7 +70,7 @@ src/
     organisms/          Hero, Timeline, ProjectGrid, FeaturedProjects, LatestArticles …
     templates/          ProjectTemplate, ArticleTemplate
     bloks/              one component per Storyblok component, plus the rich text renderer
-    animations/         GSAP components: Reveal, SplitReveal, ImageReveal, Parallax, BotanicalLine, PageTransition
+    animations/         GSAP components: Reveal, SplitReveal, ImageReveal, Parallax, PageTransition
   lib/                  Storyblok client, content helpers and site settings
 scripts/
   storyblok/            content model, starting content and the setup script
