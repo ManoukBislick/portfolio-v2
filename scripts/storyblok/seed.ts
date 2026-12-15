@@ -355,7 +355,7 @@ export const articles: SeedEntry[] = [
 			excerpt:
 				'A look at the stack, the component structure and the animations behind this site, and how the content gets from Storyblok onto the page.',
 			tags: 'Next.js, Storyblok, GSAP, CSS',
-			cover: image('article-1.svg', 'Illustration of a small plant'),
+			cover: image('article-2.svg', 'Soft green and blush shapes'),
 			seo_description:
 				'The stack and structure behind my portfolio: Next.js, Storyblok, Tailwind CSS v4, atomic design and GSAP animations.',
 			body: richText`
