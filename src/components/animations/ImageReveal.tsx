@@ -3,7 +3,7 @@
 import { useRef } from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
 import { cn } from '@/lib/utils';
-import { gsap, useGSAP, MOTION_OK, markGsapReady } from './gsap';
+import { gsap, ScrollTrigger, useGSAP, MOTION_OK, markGsapReady } from './gsap';
 
 export interface ImageRevealProps extends Omit<
 	ComponentPropsWithoutRef<'div'>,
@@ -18,8 +18,27 @@ export interface ImageRevealProps extends Omit<
 }
 
 /**
+ * Resolves once the image inside is fully loaded and decoded, so the reveal never
+ * shows a half-drawn photo. Gives up after `timeout` ms so a slow image can't block it.
+ */
+function imageReady(el: HTMLElement, timeout = 4000): Promise<void> {
+	const img = el.querySelector('img');
+	if (!img) return Promise.resolve();
+	const loaded =
+		img.complete && img.naturalWidth > 0
+			? Promise.resolve()
+			: new Promise<void>((resolve) => {
+					img.addEventListener('load', () => resolve(), { once: true });
+					img.addEventListener('error', () => resolve(), { once: true });
+				});
+	const decoded = loaded.then(() => img.decode().catch(() => undefined));
+	const late = new Promise<void>((resolve) => setTimeout(resolve, timeout));
+	return Promise.race([decoded, late]);
+}
+
+/**
  * Unveils an image from the bottom up while it settles from a slight zoom —
- * like a curtain being drawn open slowly.
+ * like a curtain being drawn open slowly. It waits until the image has loaded.
  */
 export default function ImageReveal({
 	children,
@@ -42,12 +61,8 @@ export default function ImageReveal({
 
 			mm.add(MOTION_OK, () => {
 				gsap.set(el, { autoAlpha: 1 });
-				const tl = gsap.timeline({
-					delay,
-					scrollTrigger: onLoad
-						? undefined
-						: { trigger: el, start, once: true },
-				});
+				// Built paused: the starting state (hidden, zoomed in) applies right away.
+				const tl = gsap.timeline({ paused: true });
 				tl.fromTo(
 					el,
 					{ clipPath: 'inset(100% 0% 0% 0%)' },
@@ -67,6 +82,24 @@ export default function ImageReveal({
 						0,
 					);
 				}
+
+				let active = true;
+				const play = () =>
+					imageReady(el).then(() => {
+						if (active) gsap.delayedCall(delay, () => active && tl.play());
+					});
+				if (onLoad) play();
+				else
+					ScrollTrigger.create({
+						trigger: el,
+						start,
+						once: true,
+						onEnter: play,
+					});
+
+				return () => {
+					active = false;
+				};
 			});
 
 			return () => mm.revert();
@@ -78,7 +111,8 @@ export default function ImageReveal({
 		<div
 			ref={ref}
 			data-reveal=""
-			className={cn('overflow-hidden', className)}
+			// `isolate` keeps the rounded corners clipping the zooming image in every browser.
+			className={cn('isolate overflow-hidden', className)}
 			{...rest}
 		>
 			{children}
