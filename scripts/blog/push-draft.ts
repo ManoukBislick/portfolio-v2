@@ -16,9 +16,11 @@ import { markdownToStoryblokRichtext } from '@storyblok/richtext/markdown-parser
 import {
 	createClient,
 	ensureFolder,
+	ensureSiteFolder,
 	findStory,
 	type MapiStory,
 } from '../storyblok/mapi.ts';
+import { toFullSlug } from '../../src/lib/paths.ts';
 
 const DRAFTS = 'drafts';
 const args = process.argv.slice(2);
@@ -64,6 +66,7 @@ async function main(): Promise<void> {
 		name: 'Blog',
 		slug: 'blog',
 		defaultRoot: 'article',
+		parent: await ensureSiteFolder(client),
 	});
 
 	for (const file of list) {
@@ -73,9 +76,10 @@ async function main(): Promise<void> {
 		const title = fields.title || slug;
 		const date = fields.date || path.basename(file).slice(0, 7) + '-01';
 
-		const existing = await findStory(client, `blog/${slug}`);
+		const fullSlug = toFullSlug(`blog/${slug}`);
+		const existing = await findStory(client, fullSlug);
 		if (existing && !FORCE) {
-			console.log(`skipped ${file}: blog/${slug} is already in Storyblok`);
+			console.log(`skipped ${file}: ${fullSlug} is already in Storyblok`);
 			continue;
 		}
 

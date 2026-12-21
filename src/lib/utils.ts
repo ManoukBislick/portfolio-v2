@@ -1,5 +1,6 @@
 import type { ImageData } from '@/types/content';
 import type { StoryblokAsset, StoryblokLink } from '@/types/storyblok';
+import { toSitePath } from './paths';
 
 type ClassValue = string | false | null | undefined | ClassValue[];
 
@@ -58,9 +59,7 @@ export function resolveLink(
 	if (link.linktype === 'email')
 		return link.email ? `mailto:${link.email}` : '';
 	if (link.linktype === 'story') {
-		const slug = link.story?.full_slug ?? link.cached_url ?? '';
-		const path = slug.replace(/\/$/, '');
-		return !path || path === 'home' ? '/' : `/${path}`;
+		return toSitePath(link.story?.full_slug ?? link.cached_url ?? '');
 	}
 	return link.url || link.cached_url || '';
 }

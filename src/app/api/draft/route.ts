@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { draftMode } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { env } from '@/lib/env';
+import { toSitePath } from '@/lib/paths';
 
 /**
  * Opens the live site in draft mode for the Storyblok Visual Editor.
@@ -48,8 +49,7 @@ export async function GET(request: Request) {
 
 	(await draftMode()).enable();
 
-	const path = slug.replace(/^\/+|\/+$/g, '');
-	const target = !path || path === 'home' ? '/' : `/${path}`;
+	const target = toSitePath(slug);
 	const query = params.toString();
 	redirect(query ? `${target}?${query}` : target);
 }

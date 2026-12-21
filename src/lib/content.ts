@@ -2,6 +2,7 @@ import { cache } from 'react';
 import { draftMode } from 'next/headers';
 import type { Article, Project } from '@/types/content';
 import type { ArticleContent, ProjectContent, Story } from '@/types/storyblok';
+import { toFullSlug } from './paths';
 import { getStoryblokApi, isStoryblokConfigured } from './storyblok';
 import {
 	formatDate,
@@ -13,10 +14,8 @@ import {
 } from './utils';
 
 /**
- * Everything on the site comes from Storyblok:
- *   home, about, …        pages (content type `page`)
- *   projects/             the Projects page, and projects/<slug> for each project
- *   blog/                 the Blog page, and blog/<slug> for each article
+ * Everything on the site comes from the site's folder in Storyblok (see ./paths.ts).
+ * The functions here take paths on the site, like 'about' or 'blog/', not full slugs.
  * Published content is cached for an hour, or until Storyblok calls /api/revalidate.
  */
 export const REVALIDATE_SECONDS = 3600;
@@ -46,13 +45,13 @@ interface StoryblokError {
 	response?: string;
 }
 
-/** One story by its full slug, or null when it doesn't exist. */
+/** One story by its path on the site ('' for the homepage), or null when it doesn't exist. */
 export const getStory = cache(async (slug: string): Promise<Story | null> => {
 	if (!isStoryblokConfigured) return null;
 	const version = await getVersion();
 	try {
 		const { data } = await getStoryblokApi().get(
-			`cdn/stories/${slug}`,
+			`cdn/stories/${toFullSlug(slug)}`,
 			{ version },
 			fetchOptions(version),
 		);
@@ -90,8 +89,12 @@ export const getStories = (params: Record<string, string | number> = {}) =>
 
 /** Pages at the top level (like about), for the sitemap and static params. */
 export async function getPageStories(): Promise<Story[]> {
-	const stories = await getStories({ content_type: 'page', level: 1 });
-	return stories.filter((story) => story.slug !== 'home');
+	const stories = await getStories({
+		starts_with: toFullSlug(''),
+		content_type: 'page',
+	});
+	// Not the homepage or the Projects and Blog pages, which are folder start pages.
+	return stories.filter((story) => story.full_slug === toFullSlug(story.slug));
 }
 
 /* ---------------------------------------------------------------
@@ -129,7 +132,7 @@ export function toProject(story: Story): Project {
 /** All project stories, by `order` first and then the newest year. */
 export async function getProjectStories(): Promise<Story[]> {
 	const stories = await getStories({
-		starts_with: 'projects/',
+		starts_with: toFullSlug('projects/'),
 		content_type: 'project',
 	});
 	return stories
@@ -205,7 +208,7 @@ export function toArticle(story: Story): Article {
 /** All article stories, newest first. */
 export async function getArticleStories(): Promise<Story[]> {
 	const stories = await getStories({
-		starts_with: 'blog/',
+		starts_with: toFullSlug('blog/'),
 		content_type: 'article',
 	});
 	return [...stories].sort((a, b) =>
