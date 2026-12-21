@@ -231,3 +231,13 @@
 body:has([data-hero]) .site-header:not([data-scrolled]) {
 	border-radius: 0;
 }
+/* On pages with the dark hero, the strip behind the header is dark too, so its
+   rounded corners never show the cream page while they straighten near the top. */
+body:has([data-hero]) {
+	background-image: linear-gradient(
+		var(--color-sage-950),
+		var(--color-sage-950)
+	);
+	background-repeat: no-repeat;
+	background-size: 100% 8rem;
+}
