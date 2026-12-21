@@ -16,6 +16,7 @@ import { BLUEPRINT_COMPONENTS, components, GROUPS } from './schema.ts';
 import {
 	createClient,
 	ensureFolder,
+	ensureSiteFolder,
 	findStory,
 	MapiError,
 	uploadAsset,
@@ -24,6 +25,7 @@ import {
 	type MapiStory,
 } from './mapi.ts';
 import * as seed from './seed.ts';
+import { STORYBLOK_FOLDER, toFullSlug } from '../../src/lib/paths.ts';
 import type { AssetMarker, StoryLinkMarker } from './seed.ts';
 
 interface MapiComponent {
@@ -75,7 +77,7 @@ async function asset(client: MapiClient, marker: AssetMarker) {
 }
 
 function link(marker: StoryLinkMarker) {
-	const story = known.get(marker.$story);
+	const story = known.get(toFullSlug(marker.$story));
 	if (!story) {
 		const url = `/${marker.$story.replace(/\/$/, '')}`;
 		return {
@@ -232,6 +234,11 @@ async function upsertStory(
 }
 
 async function seedStories(client: MapiClient): Promise<void> {
+	// Everything goes into the site's folder (see src/lib/paths.ts).
+	const siteFolder = DRY
+		? { id: 0, full_slug: STORYBLOK_FOLDER }
+		: await ensureSiteFolder(client);
+
 	log('\nProjects');
 	const projectsFolder = DRY
 		? { id: 0 }
@@ -239,9 +246,10 @@ async function seedStories(client: MapiClient): Promise<void> {
 				name: 'Projects',
 				slug: 'projects',
 				defaultRoot: 'project',
+				parent: siteFolder,
 			});
 	await upsertStory(client, {
-		fullSlug: 'projects/',
+		fullSlug: toFullSlug('projects/'),
 		name: 'Projects',
 		slug: 'projects',
 		parentId: projectsFolder.id,
@@ -251,7 +259,7 @@ async function seedStories(client: MapiClient): Promise<void> {
 	});
 	for (const project of seed.projects) {
 		await upsertStory(client, {
-			fullSlug: `projects/${project.slug}`,
+			fullSlug: toFullSlug(`projects/${project.slug}`),
 			name: project.content.title,
 			slug: project.slug,
 			parentId: projectsFolder.id,
@@ -266,9 +274,10 @@ async function seedStories(client: MapiClient): Promise<void> {
 				name: 'Blog',
 				slug: 'blog',
 				defaultRoot: 'article',
+				parent: siteFolder,
 			});
 	await upsertStory(client, {
-		fullSlug: 'blog/',
+		fullSlug: toFullSlug('blog/'),
 		name: 'Blog',
 		slug: 'blog',
 		parentId: blogFolder.id,
@@ -278,7 +287,7 @@ async function seedStories(client: MapiClient): Promise<void> {
 	});
 	for (const article of seed.articles) {
 		await upsertStory(client, {
-			fullSlug: `blog/${article.slug}`,
+			fullSlug: toFullSlug(`blog/${article.slug}`),
 			name: article.content.title,
 			slug: article.slug,
 			parentId: blogFolder.id,
@@ -289,16 +298,19 @@ async function seedStories(client: MapiClient): Promise<void> {
 
 	log('\nPages');
 	await upsertStory(client, {
-		fullSlug: 'about',
+		fullSlug: toFullSlug('about'),
 		name: 'About',
 		slug: 'about',
+		parentId: siteFolder.id,
 		content: seed.about,
 	});
-	// Home last, so its buttons can link to the stories above.
+	// Home last, so its buttons can link to the stories above. It is the folder's start page.
 	await upsertStory(client, {
-		fullSlug: 'home',
+		fullSlug: toFullSlug(''),
 		name: 'Home',
-		slug: 'home',
+		slug: STORYBLOK_FOLDER,
+		parentId: siteFolder.id,
+		startpage: true,
 		path: '/',
 		content: seed.home,
 	});

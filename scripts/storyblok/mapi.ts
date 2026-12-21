@@ -5,6 +5,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { STORYBLOK_FOLDER } from '../../src/lib/paths.ts';
 
 /** A story as the Management API returns it. Only the fields the scripts use. */
 export interface MapiStory {
@@ -175,22 +176,45 @@ export async function findStory(
 	return stories[0] ?? null;
 }
 
-/** Find or create a folder at the root of the space. */
+/** Find or create a folder, at the root of the space or inside `parent`. */
 export async function ensureFolder(
 	client: MapiClient,
 	{
 		name,
 		slug,
 		defaultRoot,
-	}: { name: string; slug: string; defaultRoot: string },
+		parent,
+	}: {
+		name: string;
+		slug: string;
+		defaultRoot: string;
+		parent?: Pick<MapiStory, 'id' | 'full_slug'>;
+	},
 ): Promise<MapiStory> {
-	const existing = await findStory(client, slug);
+	const fullSlug = parent
+		? `${parent.full_slug.replace(/\/$/, '')}/${slug}`
+		: slug;
+	const existing = await findStory(client, fullSlug);
 	if (existing) return existing;
 	const { story } = await client.post<{ story: MapiStory }>('/stories', {
-		story: { name, slug, is_folder: true, default_root: defaultRoot },
+		story: {
+			name,
+			slug,
+			is_folder: true,
+			default_root: defaultRoot,
+			parent_id: parent?.id ?? 0,
+		},
 	});
 	return story;
 }
+
+/** Find or create the folder that holds all of the site's stories (see src/lib/paths.ts). */
+export const ensureSiteFolder = (client: MapiClient) =>
+	ensureFolder(client, {
+		name: 'Portfolio',
+		slug: STORYBLOK_FOLDER,
+		defaultRoot: 'page',
+	});
 
 /**
  * Upload a file to the asset library (or reuse one with the same name)

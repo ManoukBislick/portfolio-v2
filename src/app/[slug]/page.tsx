@@ -16,7 +16,6 @@ export async function generateStaticParams() {
 }
 
 async function load(slug: string): Promise<Story<PageContent> | null> {
-	if (slug === 'home') return null;
 	const story = await getStory(slug);
 	return story?.content?.component === 'page'
 		? (story as Story<PageContent>)

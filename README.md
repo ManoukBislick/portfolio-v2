@@ -20,18 +20,18 @@ npm run dev                  # https://localhost:3000
 
 ## Editing content
 
-Open your space in Storyblok. The setup creates:
+Open your space in Storyblok. Everything lives in the **Portfolio** folder, so the space can hold other sites too (the folder's name is set in `src/lib/paths.ts`). The setup creates:
 
-| Story                 | Content type | What it is                                  |
-| --------------------- | ------------ | ------------------------------------------- |
-| Home                  | Page         | The homepage                                |
-| About                 | Page         | The about page                              |
-| Projects (start page) | Page         | Intro of /projects and the grid of projects |
-| Projects / …          | Project      | One story per project, at /projects/<slug>  |
-| Blog (start page)     | Page         | Intro of /blog and the list of articles     |
-| Blog / …              | Article      | One story per article, at /blog/<slug>      |
+| Story                             | Content type | What it is                                  |
+| --------------------------------- | ------------ | ------------------------------------------- |
+| Portfolio (start page)            | Page         | The homepage                                |
+| Portfolio / About                 | Page         | The about page                              |
+| Portfolio / Projects (start page) | Page         | Intro of /projects and the grid of projects |
+| Portfolio / Projects / …          | Project      | One story per project, at /projects/<slug>  |
+| Portfolio / Blog (start page)     | Page         | Intro of /blog and the list of articles     |
+| Portfolio / Blog / …              | Article      | One story per article, at /blog/<slug>      |
 
-A new page at the top level (for example `uses`) works straight away at `/uses`. Add it to `nav` in `src/lib/site.ts` if it should be in the menu.
+A new page directly in the Portfolio folder (for example `uses`) works straight away at `/uses`. Add it to `nav` in `src/lib/site.ts` if it should be in the menu.
 
 In a title you can write `I build *calm* websites`: the words between asterisks become an italic accent.
 
