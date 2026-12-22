@@ -1,5 +1,5 @@
 /**
- * A small client for the Storyblok Management API, used by the setup and blog scripts.
+ * A small client for the Storyblok Management API, used by the setup script.
  * Needs STORYBLOK_MANAGEMENT_TOKEN (a personal access token) and STORYBLOK_SPACE_ID,
  * read from .env.local or .env so the scripts run with plain `node` (Node strips the types).
  */

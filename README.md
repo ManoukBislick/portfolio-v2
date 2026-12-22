@@ -2,7 +2,7 @@
 
 My portfolio, built with **Next.js (App Router)**, **Storyblok**, **Tailwind CSS v4** and **GSAP**, hosted on **Vercel**.
 
-- Pages: Home, About, Projects (with a page per project) and Blog (with a page per article)
+- Pages: Home, About and Projects (with a page per project)
 - All content lives in Storyblok: pages are built from sections you can add, remove and reorder
 - Components follow atomic design (atoms, molecules, organisms, templates), and every Storyblok component has a small React counterpart in `src/components/bloks`
 - Animations switch off for visitors who prefer reduced motion
@@ -28,8 +28,6 @@ Open your space in Storyblok. Everything lives in the **Portfolio** folder, so t
 | Portfolio / About                 | Page         | The about page                              |
 | Portfolio / Projects (start page) | Page         | Intro of /projects and the grid of projects |
 | Portfolio / Projects / …          | Project      | One story per project, at /projects/<slug>  |
-| Portfolio / Blog (start page)     | Page         | Intro of /blog and the list of articles     |
-| Portfolio / Blog / …              | Article      | One story per article, at /blog/<slug>      |
 
 A new page directly in the Portfolio folder (for example `uses`) works straight away at `/uses`. Add it to `nav` in `src/lib/site.ts` if it should be in the menu.
 
@@ -55,10 +53,6 @@ The Storyblok components are defined in code, in `scripts/storyblok/schema.ts`. 
 
 The starting content is in `scripts/storyblok/seed.ts`. After the first run, Storyblok is the place to edit.
 
-## Blog: one article a month
-
-At the start of every month a scheduled Claude task writes a new article as a Markdown file in `drafts/` and sends a reminder. Run `npm run blog:push` to put it into Storyblok as an unpublished article, read it there, add a cover image and press Publish. See [`drafts/README.md`](drafts/README.md); topic ideas are in [`drafts/IDEAS.md`](drafts/IDEAS.md).
-
 ## Project structure
 
 ```
@@ -66,16 +60,14 @@ src/
   app/                  routes (App Router) and the /api/draft and /api/revalidate endpoints
   components/
     atoms/              Button, Heading, Text, Tag, Picture, Logo, Container
-    molecules/          ProjectCard, ArticleCard, TimelineItem, SectionHeader, MetaList, NavLink
-    organisms/          Hero, Timeline, ProjectGrid, FeaturedProjects, LatestArticles …
-    templates/          ProjectTemplate, ArticleTemplate
+    molecules/          ProjectCard, TimelineItem, SectionHeader, MetaList, NavLink
+    organisms/          Hero, Timeline, ProjectGrid, FeaturedProjects, Gallery …
+    templates/          ProjectTemplate
     bloks/              one component per Storyblok component, plus the rich text renderer
     animations/         GSAP components: Reveal, SplitReveal, ImageReveal, Parallax, PageTransition
   lib/                  Storyblok client, content helpers and site settings
 scripts/
   storyblok/            content model, starting content and the setup script
-  blog/                 blog:push
-drafts/                 blog drafts and ideas
 ```
 
 Colours, fonts and sizes are defined in `src/app/globals.css` (`@theme`): `cream`, `sage` and `blush`, Poppins (`font-sans`) and Cormorant Garamond (`font-serif`, self-hosted in `src/fonts`).

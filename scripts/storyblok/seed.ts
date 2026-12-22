@@ -18,7 +18,7 @@ export interface MarkdownMarker {
 	$markdown: string;
 }
 
-/** A project or article: its slug, its content, and whether to publish it right away. */
+/** A project: its slug, its content, and whether to publish it right away. */
 export interface SeedEntry {
 	slug: string;
 	publish?: boolean;
@@ -95,12 +95,6 @@ export const home = {
 			title: 'Selected projects',
 			count: '2',
 			link_label: 'All projects',
-		},
-		{
-			component: 'latest_articles',
-			title: 'Recent writing',
-			count: '3',
-			link_label: 'All articles',
 		},
 	],
 	seo_title: '',
@@ -198,25 +192,6 @@ export const projectsPage = {
 	seo_description: 'Websites, experiments and side projects by Manouk Bislick.',
 };
 
-export const blogPage = {
-	component: 'page',
-	body: [
-		{
-			component: 'page_hero',
-			title: 'Blog',
-			intro:
-				'Notes on AI, Next.js, React and Storyblok. A new post every month.',
-		},
-		{
-			component: 'article_list',
-			empty_text: 'No articles yet. The first one is on its way.',
-		},
-	],
-	seo_title: 'Blog',
-	seo_description:
-		'Notes on AI, Next.js, React and Storyblok. A new post every month.',
-};
-
 // Projects ----------------------------------------------------------------
 
 export const projects: SeedEntry[] = [
@@ -226,7 +201,7 @@ export const projects: SeedEntry[] = [
 			component: 'project',
 			title: 'This portfolio',
 			summary:
-				'My own site, built with Next.js, Tailwind CSS and GSAP. The pages, projects and blog posts come from Storyblok.',
+				'My own site, built with Next.js, Tailwind CSS and GSAP. The pages and projects come from Storyblok.',
 			cover: image('project-1.svg', 'The homepage of this portfolio'),
 			year: '2026',
 			role: 'Design and development',
@@ -338,86 +313,6 @@ export const projects: SeedEntry[] = [
 			`,
 			gallery: [],
 			seo_description: '',
-		},
-	},
-];
-
-// Blog --------------------------------------------------------------------
-
-export const articles: SeedEntry[] = [
-	{
-		slug: 'building-a-calm-portfolio',
-		publish: true,
-		content: {
-			component: 'article',
-			title: 'How I built this portfolio',
-			date: '2026-09-24 00:00',
-			excerpt:
-				'A look at the stack, the component structure and the animations behind this site, and how the content gets from Storyblok onto the page.',
-			tags: 'Next.js, Storyblok, GSAP, CSS',
-			cover: image('article-2.svg', 'Soft green and blush shapes'),
-			seo_description:
-				'The stack and structure behind my portfolio: Next.js, Storyblok, Tailwind CSS v4, atomic design and GSAP animations.',
-			body: richText`
-				I wanted a portfolio that doesn't shout. Light colours, lots of space, and animations you only notice when you look for them. This post walks through how it's put together.
-
-				## Starting with a mood
-
-				I started with colours and type before I drew a single layout: a cream background, a few sage greens and a dark green for the text. For type I paired Poppins, my favourite for years, with Cormorant Garamond for the headings. The serif adds some warmth without extra decoration.
-
-				For motion I had one rule: an animation has to help you read. Headings appear line by line and images slide open once. Nothing bounces.
-
-				## The stack
-
-				- Next.js with the App Router and React Server Components.
-				- Storyblok for all the content: the pages, the projects and the blog posts.
-				- Tailwind CSS v4 for the colours, type scale and utilities.
-				- GSAP for the animations. SplitText, ScrollTrigger, DrawSVG and Flip are all part of the free package now.
-				- Vercel for hosting.
-
-				## Atomic design
-
-				The components follow Brad Frost's _Atomic Design_. Atoms are the small pieces like \`Button\`, \`Heading\` and \`Tag\`. Molecules combine a few of them, like \`ProjectCard\` or \`ArticleCard\`. Organisms are whole sections such as \`Hero\`, \`Timeline\` or \`ProjectGrid\`, and templates are the layouts for a single project or article.
-
-				None of these components know about Storyblok. They get their content as props, so I can reuse them anywhere.
-
-				## From Storyblok to the page
-
-				In Storyblok a page is a list of sections: a hero, a timeline, a list of projects. Each section type has a small React component that takes the Storyblok data and passes it on to the organism:
-
-				\`\`\`jsx
-				export default function TimelineBlok({ blok }) {
-				  return (
-				    <Timeline
-				      attrs={storyblokEditable(blok)}
-				      title={blok.title}
-				      items={blok.items.map(toTimelineItem)}
-				    />
-				  );
-				}
-				\`\`\`
-
-				\`storyblokEditable\` adds a few data attributes, and those make the section clickable in the Visual Editor. Changes show up in the preview while I type.
-
-				The content model itself is code as well. One script creates all the components in Storyblok, so the fields in Storyblok and the props in React stay in step.
-
-				## Motion and reduced motion
-
-				Each animation lives in a small client component (\`Reveal\`, \`SplitReveal\`, \`ImageReveal\`) and runs inside \`gsap.matchMedia()\`:
-
-				\`\`\`js
-				const mm = gsap.matchMedia();
-				mm.add('(prefers-reduced-motion: no-preference)', () => {
-				  gsap.from(el, { autoAlpha: 0, y: 24, duration: 1, ease: 'power2.out' });
-				});
-				\`\`\`
-
-				If someone prefers reduced motion, nothing moves and everything is visible straight away. To prevent a flash of content before GSAP starts, a small script in the \`<head>\` adds a class only when motion is allowed. It removes that class again if GSAP hasn't started after a few seconds, so the content can't get stuck invisible.
-
-				## What's next
-
-				I'll write a new post every month, mostly about AI in my workflow, Next.js, React and Storyblok.
-			`,
 		},
 	},
 ];
