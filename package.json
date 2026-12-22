@@ -11,8 +11,7 @@
 		"lint": "eslint .",
 		"typecheck": "next typegen && tsc --noEmit",
 		"format": "prettier --write .",
-		"storyblok:setup": "node scripts/storyblok/setup.ts",
-		"blog:push": "node scripts/blog/push-draft.ts"
+		"storyblok:setup": "node scripts/storyblok/setup.ts"
 	},
 	"dependencies": {
 		"@gsap/react": "^2.1.2",

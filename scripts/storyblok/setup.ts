@@ -2,7 +2,7 @@
 /**
  * Creates the components and the starting content in your Storyblok space.
  *
- *   npm run storyblok:setup                  components, folders, pages, projects and the first article
+ *   npm run storyblok:setup                  components, folders, pages and projects
  *   npm run storyblok:setup -- --components  only create or update the components
  *   npm run storyblok:setup -- --force       also overwrite stories that already exist
  *   npm run storyblok:setup -- --dry-run     show what would happen without changing anything
@@ -264,35 +264,6 @@ async function seedStories(client: MapiClient): Promise<void> {
 			slug: project.slug,
 			parentId: projectsFolder.id,
 			content: project.content,
-		});
-	}
-
-	log('\nBlog');
-	const blogFolder = DRY
-		? { id: 0 }
-		: await ensureFolder(client, {
-				name: 'Blog',
-				slug: 'blog',
-				defaultRoot: 'article',
-				parent: siteFolder,
-			});
-	await upsertStory(client, {
-		fullSlug: toFullSlug('blog/'),
-		name: 'Blog',
-		slug: 'blog',
-		parentId: blogFolder.id,
-		startpage: true,
-		path: 'blog',
-		content: seed.blogPage,
-	});
-	for (const article of seed.articles) {
-		await upsertStory(client, {
-			fullSlug: toFullSlug(`blog/${article.slug}`),
-			name: article.content.title,
-			slug: article.slug,
-			parentId: blogFolder.id,
-			content: article.content,
-			publish: article.publish,
 		});
 	}
 

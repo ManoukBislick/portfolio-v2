@@ -138,7 +138,7 @@
 	margin-bottom: -0.08em;
 }
 
-/* Long-form typography for articles and project write-ups */
+/* Long-form typography for project write-ups and text sections */
 @utility prose-calm {
 	@apply prose max-w-none sm:prose-lg;
 	--tw-prose-body: var(--color-sage-800);

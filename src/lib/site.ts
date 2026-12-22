@@ -12,7 +12,7 @@ export interface Social {
 }
 
 /**
- * Global site settings. All page content (texts, projects, blog posts) is in Storyblok.
+ * Global site settings. All page content (texts and projects) is in Storyblok.
  */
 export const site: {
 	name: string;
@@ -25,7 +25,7 @@ export const site: {
 	name: 'Manouk Bislick',
 	role: 'Frontend developer',
 	description:
-		'Manouk Bislick is a frontend developer in the Netherlands. Projects, notes and articles about CSS, React, Next.js and AI.',
+		'Manouk Bislick is a frontend developer in the Netherlands. Projects built with CSS, React, Next.js and AI.',
 	url:
 		process.env.NEXT_PUBLIC_SITE_URL ||
 		(process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -35,7 +35,6 @@ export const site: {
 		{ label: 'Home', href: '/' },
 		{ label: 'About', href: '/about' },
 		{ label: 'Projects', href: '/projects' },
-		{ label: 'Blog', href: '/blog' },
 	],
 	// Shown in the footer. Replace the LinkedIn URL with your own profile, or remove it.
 	// `icon` matches a key in the SocialIcon atom (src/components/atoms/SocialIcon.tsx).

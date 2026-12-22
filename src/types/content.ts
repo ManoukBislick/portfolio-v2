@@ -46,18 +46,3 @@ export interface Project {
 
 /** A project without its gallery, for cards. */
 export type ProjectCardData = Omit<Project, 'gallery'>;
-
-export interface Article {
-	id: string;
-	slug: string;
-	href: string;
-	title: string;
-	excerpt: string;
-	cover: ImageData | null;
-	dateISO: string;
-	date: string;
-	readingTime: number;
-	tags: string[];
-	seoDescription: string;
-	draft: boolean;
-}

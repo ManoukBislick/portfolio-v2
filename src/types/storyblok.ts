@@ -105,20 +105,8 @@ export interface FeaturedProjectsBlok extends SbBlokData {
 	link_label?: string;
 }
 
-export interface LatestArticlesBlok extends SbBlokData {
-	component: 'latest_articles';
-	title?: string;
-	count?: NumberField;
-	link_label?: string;
-}
-
 export interface ProjectGridBlok extends SbBlokData {
 	component: 'project_grid';
-}
-
-export interface ArticleListBlok extends SbBlokData {
-	component: 'article_list';
-	empty_text?: string;
 }
 
 export type SectionBlok =
@@ -128,9 +116,7 @@ export type SectionBlok =
 	| RichTextBlok
 	| TimelineBlok
 	| FeaturedProjectsBlok
-	| LatestArticlesBlok
-	| ProjectGridBlok
-	| ArticleListBlok;
+	| ProjectGridBlok;
 
 // Content types ---------------------------------------------------------------
 
@@ -159,18 +145,7 @@ export interface ProjectContent extends SbBlokData {
 	seo_description?: string;
 }
 
-export interface ArticleContent extends SbBlokData {
-	component: 'article';
-	title?: string;
-	date?: string;
-	excerpt?: string;
-	tags?: string;
-	cover?: StoryblokAsset;
-	body?: RichTextDoc;
-	seo_description?: string;
-}
-
-export type StoryContent = PageContent | ProjectContent | ArticleContent;
+export type StoryContent = PageContent | ProjectContent;
 
 /** A story with typed content. */
 export type Story<C extends SbBlokData = StoryContent> = ISbStoryData<C>;

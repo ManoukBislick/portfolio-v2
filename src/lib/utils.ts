@@ -23,28 +23,6 @@ export function toList(value: unknown): string[] {
 		.filter(Boolean);
 }
 
-/** Format a date string (`2026-10-05`) for display. */
-export function formatDate(
-	value: string | null | undefined,
-	options: Intl.DateTimeFormatOptions = {},
-): string {
-	if (!value) return '';
-	const date = new Date(String(value).replace(' ', 'T'));
-	if (Number.isNaN(date.getTime())) return '';
-	return new Intl.DateTimeFormat('en-GB', {
-		day: 'numeric',
-		month: 'long',
-		year: 'numeric',
-		...options,
-	}).format(date);
-}
-
-/** Rough reading time for markdown / plain text. */
-export function readingTime(text = ''): number {
-	const words = String(text).trim().split(/\s+/).filter(Boolean).length;
-	return Math.max(1, Math.round(words / 220));
-}
-
 /** Is this an external URL? */
 export function isExternal(href = ''): boolean {
 	return /^(https?:)?\/\//.test(href) || href.startsWith('mailto:');
@@ -71,7 +49,7 @@ interface TextNode {
 	content?: TextNode[];
 }
 
-/** All text in a Storyblok rich text document, for the reading time. */
+/** All text in a Storyblok rich text document. */
 export function richTextToPlain(node: unknown): string {
 	if (!node) return '';
 	if (typeof node === 'string') return node;

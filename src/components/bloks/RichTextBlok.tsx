@@ -7,7 +7,7 @@ import type {
 } from '@/types/storyblok';
 import RichText from './RichText';
 
-/** A section with just text, in the same narrow column as an article. */
+/** A section with just text, in a narrow, readable column. */
 export default function RichTextBlok({ blok }: BlokProps<RichTextBlokData>) {
 	return (
 		<section className="py-12 sm:py-16" {...storyblokEditable(blok)}>
