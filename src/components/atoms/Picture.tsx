@@ -25,6 +25,10 @@ export interface PictureProps {
 	height?: number;
 	className?: string;
 	style?: CSSProperties;
+	/** Called once the image has loaded. */
+	onLoad?: () => void;
+	/** 'eager' loads it straight away, even when it is out of view. */
+	loading?: 'lazy' | 'eager';
 }
 
 /**
@@ -43,6 +47,8 @@ export default function Picture({
 	height,
 	className,
 	style,
+	onLoad,
+	loading,
 }: PictureProps) {
 	const source = src ?? (typeof image === 'string' ? image : image?.src);
 	if (!source) return null;
@@ -60,6 +66,9 @@ export default function Picture({
 		priority,
 		className: cn('object-cover', className),
 		style: position ? { objectPosition: position, ...style } : style,
+		onLoad,
+		// Next.js doesn't allow both, and priority already loads it right away.
+		loading: priority ? undefined : loading,
 		...(fromStoryblok
 			? { loader: storyblokLoader }
 			: { unoptimized: isSvg || isExternal(source) }),
