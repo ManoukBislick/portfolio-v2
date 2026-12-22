@@ -1,62 +1,93 @@
 'use client';
 
-import { useState } from 'react';
-import type { CSSProperties } from 'react';
+import { useRef, useState } from 'react';
+import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import type { ImageData } from '@/types/content';
 import { cn, imageSize } from '@/lib/utils';
-import { Container, Picture } from '@/components/atoms';
+import { Picture } from '@/components/atoms';
 import { Lightbox } from '@/components/molecules';
-import ImageReveal from '@/components/animations/ImageReveal';
+import Reveal from '@/components/animations/Reveal';
 
-/** Width / height of an image, or portrait when Storyblok doesn't tell us. */
-function ratioOf(image: ImageData): number {
-	const size = imageSize(image.src);
-	return size ? size.width / size.height : 4 / 5;
+/** Width / height of the first image, kept between portrait-ish and very wide. */
+function frameRatio(list: ImageData[]): number {
+	const size = imageSize(list[0]?.src);
+	const ratio = size ? size.width / size.height : 16 / 10;
+	return Math.min(Math.max(ratio, 1.2), 2.2);
 }
 
-/** An image with its place in the full list, so the lightbox opens at the right one. */
-interface GalleryItem {
-	image: ImageData;
-	index: number;
+/** A tiny, blurred version of a Storyblok image, shown while the real one loads. */
+function placeholderOf(src: string): string | undefined {
+	if (
+		!/^https:\/\/a(-[a-z]+)?\.storyblok\.com\//.test(src) ||
+		/\.svg/.test(src)
+	)
+		return undefined;
+	return `${src}/m/40x0/filters:blur(8):quality(40)`;
 }
 
-/** Wide images on their own row, the rest in pairs: 0 | 1 2 | 3 | 4 5 … */
-function toRows(list: ImageData[]): GalleryItem[][] {
-	const rows: GalleryItem[][] = [];
-	list.forEach((image, index) => {
-		const item = { image, index };
-		if (index % 3 === 0 || index % 3 === 1) rows.push([item]);
-		else rows[rows.length - 1].push(item);
-	});
-	return rows;
-}
-
-interface ZoomableProps {
-	image: ImageData;
-	sizes: string;
-	onOpen: () => void;
-}
-
-/** The image itself, as a button that opens it in the lightbox. */
-function Zoomable({ image, sizes, onOpen }: ZoomableProps) {
+function Arrow({ direction }: { direction: 'previous' | 'next' }) {
 	return (
-		<button
-			type="button"
-			onClick={onOpen}
-			aria-label={image.alt ? `View larger: ${image.alt}` : 'View larger'}
-			className="relative block size-full cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-cream-50"
+		<svg
+			width="18"
+			height="18"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth="1.5"
+			aria-hidden="true"
 		>
-			<Picture image={image} fill sizes={sizes} />
-		</button>
+			<path d={direction === 'next' ? 'M9 6l6 6-6 6' : 'M15 6l-6 6 6 6'} />
+		</svg>
 	);
 }
 
-function Caption({ image }: { image: ImageData }) {
-	return image.caption ? (
-		<figcaption className="mt-3 text-sm text-sage-600">
-			{image.caption}
-		</figcaption>
-	) : null;
+interface SlideProps {
+	image: ImageData;
+	active: boolean;
+	/** Next to the active slide, so it is loaded before you get there. */
+	near: boolean;
+	label: string;
+	onClick: () => void;
+}
+
+/**
+ * One slide. The active one opens the lightbox, the others slide into the middle.
+ * While the image loads you see a soft, blurred version that the sharp one fades over.
+ */
+function Slide({ image, active, near, label, onClick }: SlideProps) {
+	const [loaded, setLoaded] = useState(false);
+	const placeholder = placeholderOf(image.src);
+
+	return (
+		<button
+			type="button"
+			onClick={onClick}
+			aria-label={label}
+			aria-current={active ? 'true' : undefined}
+			tabIndex={active ? 0 : -1}
+			style={{
+				backgroundImage: placeholder ? `url("${placeholder}")` : undefined,
+			}}
+			className={cn(
+				'relative aspect-(--ratio) w-(--slide) shrink-0 overflow-hidden rounded-2xl bg-sage-100 bg-cover bg-top shadow-[0_40px_70px_-44px_rgba(22,32,25,0.6)] transition-[scale,opacity] duration-900 ease-[var(--ease-calm)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sage-600 motion-reduce:transition-none',
+				active
+					? 'cursor-zoom-in'
+					: 'scale-[0.86] cursor-pointer opacity-40 hover:opacity-60',
+			)}
+		>
+			<Picture
+				image={image}
+				fill
+				sizes="(min-width: 1024px) 760px, 74vw"
+				loading={near ? 'eager' : 'lazy'}
+				onLoad={() => setLoaded(true)}
+				className={cn(
+					'object-top transition-opacity duration-700',
+					loaded ? 'opacity-100' : 'opacity-0',
+				)}
+			/>
+		</button>
+	);
 }
 
 export interface GalleryProps {
@@ -66,79 +97,119 @@ export interface GalleryProps {
 }
 
 /**
- * A relaxed image gallery where every third image goes wide.
- * The images in between come in pairs that keep their own shape: each one gets
- * a width in proportion to its aspect ratio, so both end up equally tall and
- * nothing is cropped. Click an image to see it larger and browse the rest.
+ * A carousel that shows one image at a time, large in the middle, with its
+ * neighbours smaller and faded at the sides. Browse with the arrows, by clicking
+ * a neighbour, with the arrow keys or by swiping. Click the middle image to see
+ * it larger in the lightbox.
  */
 export default function Gallery({ images = [], className }: GalleryProps) {
 	const [active, setActive] = useState(0);
 	const [open, setOpen] = useState(false);
+	const swipeStart = useRef<number | null>(null);
 	const list = images.filter((image): image is ImageData =>
 		Boolean(image?.src),
 	);
 	if (!list.length) return null;
 
-	const show = (index: number) => {
-		setActive(index);
-		setOpen(true);
+	const count = list.length;
+	const go = (index: number) => setActive((index + count) % count);
+	const current = list[active];
+	const pad = (n: number) => String(n).padStart(2, '0');
+
+	const onKeyDown = (event: KeyboardEvent) => {
+		if (event.key === 'ArrowRight') go(active + 1);
+		else if (event.key === 'ArrowLeft') go(active - 1);
+		else return;
+		event.preventDefault();
+	};
+	const onPointerDown = (event: PointerEvent) => {
+		swipeStart.current = event.clientX;
+	};
+	const onPointerUp = (event: PointerEvent) => {
+		if (swipeStart.current === null) return;
+		const distance = event.clientX - swipeStart.current;
+		swipeStart.current = null;
+		if (Math.abs(distance) > 50) go(active + (distance < 0 ? 1 : -1));
 	};
 
 	return (
-		<section className={cn('py-12 sm:py-16', className)}>
-			<Container className="flex flex-col gap-5 sm:gap-8">
-				{toRows(list).map((row, index) => {
-					if (index % 2 === 0) {
-						const [{ image, index: position }] = row;
-						return (
-							<figure key={image.src}>
-								<ImageReveal className="aspect-[16/9] rounded-lg bg-sage-100">
-									<Zoomable
-										image={image}
-										sizes="(min-width: 1280px) 1200px, 100vw"
-										onOpen={() => show(position)}
-									/>
-								</ImageReveal>
-								<Caption image={image} />
-							</figure>
-						);
-					}
+		<section
+			aria-roledescription="carousel"
+			aria-label="Gallery"
+			onKeyDown={onKeyDown}
+			className={cn('overflow-hidden py-12 sm:py-20', className)}
+			style={
+				{
+					'--ratio': frameRatio(list),
+					'--slide': 'min(760px, 74vw)',
+					'--gap': 'clamp(0.75rem, 3vw, 2.5rem)',
+					'--active': active,
+				} as CSSProperties
+			}
+		>
+			<Reveal>
+				{/* The track starts at the middle and moves one slide plus gap per step. */}
+				<div
+					onPointerDown={onPointerDown}
+					onPointerUp={onPointerUp}
+					onPointerCancel={() => (swipeStart.current = null)}
+					className="relative left-1/2 flex w-max touch-pan-y items-center gap-(--gap) transition-transform duration-900 ease-[var(--ease-calm)] motion-reduce:transition-none"
+					style={{
+						transform:
+							'translateX(calc(var(--slide) / -2 - var(--active) * (var(--slide) + var(--gap))))',
+					}}
+				>
+					{list.map((image, index) => (
+						<Slide
+							key={image.src}
+							image={image}
+							active={index === active}
+							near={
+								Math.min(
+									Math.abs(index - active),
+									count - Math.abs(index - active),
+								) <= 1
+							}
+							label={
+								index === active
+									? `View larger: ${image.alt || `image ${index + 1}`}`
+									: `Show image ${index + 1} of ${count}`
+							}
+							onClick={() => (index === active ? setOpen(true) : go(index))}
+						/>
+					))}
+				</div>
 
-					return (
-						<div
-							key={row[0].image.src}
-							className="flex flex-col gap-5 sm:flex-row sm:gap-8"
+				{count > 1 ? (
+					<div className="mt-10 flex items-center justify-center gap-6 px-5">
+						<button
+							type="button"
+							onClick={() => go(active - 1)}
+							aria-label="Previous image"
+							className="grid size-12 shrink-0 place-items-center rounded-full border border-sage-200 text-sage-600 transition-colors hover:border-sage-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-600"
 						>
-							{row.map(({ image, index: position }) => {
-								const ratio = ratioOf(image);
-								return (
-									<figure
-										key={image.src}
-										// CSSProperties has no custom properties, so cast the --ratio variable.
-										style={{ '--ratio': ratio } as CSSProperties}
-										className={cn(
-											'min-w-0 sm:grow-(--ratio) sm:basis-0',
-											row.length === 1 && 'sm:max-w-[calc(50%-1rem)]',
-										)}
-									>
-										<ImageReveal
-											className="rounded-lg bg-sage-100"
-											style={{ aspectRatio: ratio }}
-										>
-											<Zoomable
-												image={image}
-												sizes="(min-width: 1280px) 700px, (min-width: 640px) 60vw, 100vw"
-												onOpen={() => show(position)}
-											/>
-										</ImageReveal>
-										<Caption image={image} />
-									</figure>
-								);
-							})}
-						</div>
-					);
-				})}
-			</Container>
+							<Arrow direction="previous" />
+						</button>
+						<p
+							aria-live="polite"
+							className="min-w-0 flex-1 text-center text-sm text-sage-600 sm:max-w-xs sm:flex-none sm:basis-xs"
+						>
+							<span className="mr-2.5 text-sage-400">
+								{pad(active + 1)} / {pad(count)}
+							</span>
+							{current.caption || current.alt}
+						</p>
+						<button
+							type="button"
+							onClick={() => go(active + 1)}
+							aria-label="Next image"
+							className="grid size-12 shrink-0 place-items-center rounded-full bg-sage-950 text-cream-50 transition-colors hover:bg-sage-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-600"
+						>
+							<Arrow direction="next" />
+						</button>
+					</div>
+				) : null}
+			</Reveal>
 
 			<Lightbox
 				images={list}
